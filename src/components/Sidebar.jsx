@@ -1,30 +1,36 @@
 
-import React, { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import {
-  LayoutDashboard,
-  Settings,
-  Database,
+  Grid3X3,
   ChevronDown,
-  ChevronRight,
+  Search,
+  X,
+  ArrowRight,
   Building2,
   FileText,
+  Layers,
   ShieldCheck,
   Users,
   Mail,
   Train,
   Truck,
-  MapPin,
   Package,
+  MapPin,
+  Lock,
+  Database,
   CreditCard,
   Route,
-  Lock,
-  Layers
+  LayoutGrid,
 } from "lucide-react";
 
 export const createSlug = (name) =>
-  name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 
 export const setupItems = [
   { name: "Company Details", icon: Building2 },
@@ -40,7 +46,7 @@ export const setupItems = [
   { name: "Terminal Location Mapping", icon: MapPin },
   { name: "Customer Services", icon: Users },
   { name: "Change Password", icon: Lock },
-  { name: "Master Maintenance", icon: Database }
+  { name: "Master Maintenance", icon: Database },
 ];
 
 export const masterItems = [
@@ -63,158 +69,263 @@ export const masterItems = [
   { name: "Inventory Management", icon: Database },
   { name: "Change Request", icon: FileText },
   { name: "Customer Discount Master", icon: CreditCard },
-  { name: "State Code Master", icon: MapPin }
+  { name: "State Code Master", icon: MapPin },
 ];
 
 function Sidebar() {
   const location = useLocation();
 
-  // Reload hone par submenu hamesha closed rahega
-  const [openMenu, setOpenMenu] = useState("");
+  const [isAllOpen, setIsAllOpen] = useState(false);
+  const [searchText, setSearchText] = useState("");
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
-  const menuItems =
-    openMenu === "setup"
-      ? setupItems
-      : openMenu === "masters"
-      ? masterItems
-      : [];
+  const allItems = useMemo(
+    () => [
+      ...setupItems.map((item) => ({
+        ...item,
+        section: "Setup",
+        path: `/setup/${createSlug(item.name)}`,
+      })),
+      ...masterItems.map((item) => ({
+        ...item,
+        section: "Masters",
+        path: `/masters/${createSlug(item.name)}`,
+      })),
+    ],
+    []
+  );
 
-  const toggleMenu = (menu) => {
-    setOpenMenu((current) => (current === menu ? "" : menu));
+  const filteredItems = allItems.filter((item) =>
+    item.name.toLowerCase().includes(searchText.trim().toLowerCase())
+  );
+
+  const closeAll = () => {
+    setIsAllOpen(false);
+    setIsSearchOpen(false);
   };
 
-  const handleNavigation = () => {
-    setOpenMenu("");
+  const renderModule = (item) => {
+    const Icon = item.icon;
+    const active = location.pathname === item.path;
+
+    return (
+      <Link
+        key={`${item.section}-${item.name}`}
+        to={item.path}
+        className={`side-module-link ${active ? "active" : ""}`}
+        onClick={closeAll}
+      >
+        <span className="side-module-icon">
+          <Icon size={17} />
+        </span>
+
+        <span className="side-module-name">{item.name}</span>
+
+        <ArrowRight size={15} className="side-module-arrow" />
+      </Link>
+    );
   };
 
   return (
-    <>
-      <aside className="app-sidebar">
-        <div className="sidebar-brand">
-          <div className="brand-logo">
-            <LayoutDashboard size={23} />
-          </div>
+    <div className="top-navigation-menu">
+      {/* ALL BUTTON */}
+      <button
+        type="button"
+        className={`top-all-button ${isAllOpen ? "active" : ""}`}
+        onClick={() => {
+          setIsAllOpen((prev) => !prev);
+          setIsSearchOpen(false);
+        }}
+      >
+        <Grid3X3 size={17} />
+        <span>All</span>
+        <ChevronDown
+          size={15}
+          className={`all-menu-arrow ${isAllOpen ? "rotated" : ""}`}
+        />
+      </button>
 
-          <div className="brand-text">
-            <h2>eLOGRail</h2>
-            <span>Enterprise Resource Planning</span>
-          </div>
-        </div>
+      {/* GLOBAL SEARCH */}
+      <div className="top-global-search">
+        <Search size={18} className="top-search-icon" />
 
-        <div className="sidebar-divider" />
+        <input
+          type="text"
+          placeholder="Search all modules..."
+          value={searchText}
+          onChange={(e) => {
+            setSearchText(e.target.value);
+            setIsSearchOpen(Boolean(e.target.value.trim()));
+            setIsAllOpen(false);
+          }}
+          onFocus={() => {
+            if (searchText.trim()) setIsSearchOpen(true);
+          }}
+        />
 
-        <div className="sidebar-section-label">MAIN MENU</div>
-
-        <nav className="sidebar-navigation">
-          <Link
-            to="/"
-            className={`sidebar-main-button ${
-              location.pathname === "/" ? "active" : ""
-            }`}
-            onClick={handleNavigation}
-          >
-            <LayoutDashboard size={18} />
-            <span>Dashboard</span>
-          </Link>
-
+        {searchText && (
           <button
             type="button"
-            className={`sidebar-main-button ${
-              openMenu === "setup" ? "active" : ""
-            }`}
-            onClick={() => toggleMenu("setup")}
+            className="top-search-clear"
+            onClick={() => {
+              setSearchText("");
+              setIsSearchOpen(false);
+            }}
           >
-            <Settings size={18} />
-            <span>SetUp</span>
-
-            {openMenu === "setup" ? (
-              <ChevronDown size={16} />
-            ) : (
-              <ChevronRight size={16} />
-            )}
+            <X size={15} />
           </button>
+        )}
+      </div>
 
-          <button
-            type="button"
-            className={`sidebar-main-button ${
-              openMenu === "masters" ? "active" : ""
-            }`}
-            onClick={() => toggleMenu("masters")}
-          >
-            <Database size={18} />
-            <span>Masters</span>
+      {/* SEARCH RESULTS */}
+      {isSearchOpen && (
+        <>
+          <div
+            className="top-search-backdrop"
+            onClick={() => setIsSearchOpen(false)}
+          />
 
-            {openMenu === "masters" ? (
-              <ChevronDown size={16} />
-            ) : (
-              <ChevronRight size={16} />
-            )}
-          </button>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="sidebar-bottom-icon">
-            <ShieldCheck size={18} />
-          </div>
-
-          <div>
-            <strong>eLOGRail ERP</strong>
-            <span>Management System</span>
-          </div>
-        </div>
-      </aside>
-
-      {openMenu !== "" && (
-        <div className="horizontal-submenu-panel">
-          <div className="horizontal-submenu-header">
-            <div>
-              <h3>
-                {openMenu === "setup"
-                  ? "SetUp Modules"
-                  : "Masters Modules"}
-              </h3>
-
-              <p>Select a module to continue</p>
+          <div className="top-global-search-results">
+            <div className="search-result-heading">
+              <span>Search Results</span>
+              <span className="search-result-count">
+                {filteredItems.length} Results
+              </span>
             </div>
 
-            <button
-              type="button"
-              className="submenu-close"
-              onClick={() => setOpenMenu("")}
-              title="Close submenu"
-            >
-              ×
-            </button>
+            <div className="top-search-result-list">
+              {filteredItems.length ? (
+                filteredItems.map((item) => {
+                  const Icon = item.icon;
+
+                  return (
+                    <Link
+                      key={`${item.section}-${item.name}`}
+                      to={item.path}
+                      className="global-search-result"
+                      onClick={closeAll}
+                    >
+                      <span className="search-result-icon">
+                        <Icon size={17} />
+                      </span>
+
+                      <div>
+                        <strong>{item.name}</strong>
+                        <span>{item.section}</span>
+                      </div>
+
+                      <ArrowRight size={15} />
+                    </Link>
+                  );
+                })
+              ) : (
+                <div className="no-search-result">
+                  <Search size={24} />
+                  <strong>No module found</strong>
+                  <span>Try another module name.</span>
+                </div>
+              )}
+            </div>
           </div>
-
-          <div className="horizontal-submenu-list">
-            {menuItems.map((item) => {
-              const Icon = item.icon;
-
-              const path = `/${
-                openMenu === "setup" ? "setup" : "masters"
-              }/${createSlug(item.name)}`;
-
-              const selected = location.pathname === path;
-
-              return (
-                <Link
-                  key={item.name}
-                  to={path}
-                  className={`horizontal-submenu-item ${
-                    selected ? "selected" : ""
-                  }`}
-                  onClick={handleNavigation}
-                >
-                  <Icon size={17} />
-                  <span>{item.name}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+        </>
       )}
-    </>
+
+      {/* RIGHT DRAWER BACKDROP */}
+      {isAllOpen && (
+        <div
+          className="side-drawer-backdrop"
+          onClick={closeAll}
+        />
+      )}
+
+      {/* RIGHT SIDE MODULE DRAWER */}
+      <aside className={`side-module-drawer ${isAllOpen ? "open" : ""}`}>
+        <div className="side-drawer-header">
+          <div className="side-drawer-heading">
+            <span className="side-drawer-heading-icon">
+              <LayoutGrid size={20} />
+            </span>
+
+            <div>
+              <h3>All Modules</h3>
+              <p>Navigate your workspace</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="side-drawer-close"
+            onClick={closeAll}
+            title="Close"
+          >
+            <X size={19} />
+          </button>
+        </div>
+
+        <div className="side-drawer-content">
+          {/* SETUP */}
+          <section className="side-drawer-section">
+            <div className="side-drawer-section-heading">
+              <span className="drawer-section-icon setup">
+                <Building2 size={17} />
+              </span>
+
+              <div>
+                <h4>Setup</h4>
+                <span>Configuration & Settings</span>
+              </div>
+
+              <span className="drawer-section-count">
+                {setupItems.length}
+              </span>
+            </div>
+
+            <div className="side-module-list">
+              {setupItems.map((item) =>
+                renderModule({
+                  ...item,
+                  section: "Setup",
+                  path: `/setup/${createSlug(item.name)}`,
+                })
+              )}
+            </div>
+          </section>
+
+          {/* MASTERS */}
+          <section className="side-drawer-section">
+            <div className="side-drawer-section-heading">
+              <span className="drawer-section-icon masters">
+                <Database size={17} />
+              </span>
+
+              <div>
+                <h4>Masters</h4>
+                <span>Master Data Management</span>
+              </div>
+
+              <span className="drawer-section-count">
+                {masterItems.length}
+              </span>
+            </div>
+
+            <div className="side-module-list">
+              {masterItems.map((item) =>
+                renderModule({
+                  ...item,
+                  section: "Masters",
+                  path: `/masters/${createSlug(item.name)}`,
+                })
+              )}
+            </div>
+          </section>
+        </div>
+
+        <div className="side-drawer-footer">
+          <span>eLOGRail Enterprise ERP</span>
+          <span>{allItems.length} Modules</span>
+        </div>
+      </aside>
+    </div>
   );
 }
 

@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+
 import {
   BrowserRouter,
   Routes,
@@ -23,7 +24,10 @@ import Masters from "./pages/Masters";
 
 import "./App.css";
 
+// =========================================
 // LOGIN PAGE
+// =========================================
+
 function LoginPage({ onLogin }) {
   const [userId, setUserId] = useState("");
   const [password, setPassword] = useState("");
@@ -46,7 +50,6 @@ function LoginPage({ onLogin }) {
   return (
     <div className="login-page">
       <div className="login-card">
-
         <div className="login-logo">
           <Train size={30} />
         </div>
@@ -66,7 +69,6 @@ function LoginPage({ onLogin }) {
         </p>
 
         <form onSubmit={handleSubmit}>
-
           <label>User ID</label>
 
           <div className="login-input-wrapper">
@@ -104,6 +106,7 @@ function LoginPage({ onLogin }) {
               type="button"
               className="password-toggle"
               onClick={() => setShowPassword(!showPassword)}
+              title={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? (
                 <EyeOff size={18} />
@@ -114,16 +117,13 @@ function LoginPage({ onLogin }) {
           </div>
 
           {error && (
-            <div className="login-error">
-              {error}
-            </div>
+            <div className="login-error">{error}</div>
           )}
 
           <button type="submit" className="login-submit">
             <LockKeyhole size={17} />
             Login
           </button>
-
         </form>
 
         <div className="login-security">
@@ -136,7 +136,6 @@ function LoginPage({ onLogin }) {
           <span>User ID: admin</span>
           <span>Password: admin123</span>
         </div>
-
       </div>
 
       <div className="login-footer">
@@ -146,95 +145,87 @@ function LoginPage({ onLogin }) {
   );
 }
 
-// DASHBOARD
+// =========================================
+// APPLICATION LAYOUT
+// =========================================
+
 function AppLayout({ onLogout }) {
   return (
     <div className="app-shell">
-
-      <Sidebar key="sidebar-on-load" />
-
-      <main className="main-area">
-
-        <header className="topbar">
-
-          <div className="topbar-left">
-            <h2>eLOGRail ERP</h2>
-            <span>Enterprise Management System</span>
+      {/* TOP HEADER */}
+      <header className="topbar">
+        {/* BRAND */}
+        <div className="topbar-brand">
+          <div className="topbar-brand-icon">
+            <Train size={24} />
           </div>
 
-          <div className="topbar-right">
+          <div className="topbar-brand-text">
+            <h2>eLOGRail</h2>
+            <span>Enterprise ERP</span>
+          </div>
+        </div>
 
-            {/* <div className="system-status">
-              <span className="status-dot"></span>
-              System Online
-            </div> */}
+        {/* ALL BUTTON + GLOBAL SEARCH */}
+        <div className="topbar-center">
+          <Sidebar />
+        </div>
 
-            <div className="user-profile">
-              <div className="user-avatar">A</div>
+        {/* RIGHT SIDE */}
+        <div className="topbar-right">
+          <div className="topbar-profile">
+            <div className="user-avatar">A</div>
 
-              <div className="user-info">
-                <strong>Administrator</strong>
-                <span>System User</span>
-              </div>
+            <div className="user-info">
+              <strong>Administrator</strong>
+              <span>System User</span>
             </div>
-
-            <button
-              className="logout-button"
-              onClick={onLogout}
-              title="Logout"
-            >
-              <LogOut size={17} />
-              <span>Logout</span>
-            </button>
-
           </div>
 
-        </header>
+          <div className="topbar-divider"></div>
 
+          <button
+            className="logout-button"
+            onClick={onLogout}
+            title="Logout"
+          >
+            <LogOut size={17} />
+            <span>Logout</span>
+          </button>
+        </div>
+      </header>
+
+      {/* MAIN CONTENT */}
+      <main className="main-area">
         <div className="page-content">
           <Routes>
-
             <Route
               path="/"
               element={<Navigate to="/setup" replace />}
             />
 
-            <Route
-              path="/setup"
-              element={<SetUp />}
-            />
+            <Route path="/setup" element={<SetUp />} />
+            <Route path="/setup/:slug" element={<SetUp />} />
 
-            <Route
-              path="/setup/:slug"
-              element={<SetUp />}
-            />
-
-            <Route
-              path="/masters"
-              element={<Masters />}
-            />
-
-            <Route
-              path="/masters/:slug"
-              element={<Masters />}
-            />
+            <Route path="/masters" element={<Masters />} />
+            <Route path="/masters/:slug" element={<Masters />} />
 
             <Route
               path="*"
               element={<Navigate to="/setup" replace />}
             />
-
           </Routes>
         </div>
-
       </main>
     </div>
   );
 }
 
-// MAIN APPLICATION
-function AppContent() {
+// =========================================
+// AUTHENTICATION
+// =========================================
 
+function AppContent() {
   const [isLoggedIn, setIsLoggedIn] = useState(
     () => localStorage.getItem("elograil_logged_in") === "true"
   );
@@ -249,16 +240,16 @@ function AppContent() {
     setIsLoggedIn(false);
   };
 
-  return (
-    <>
-      {isLoggedIn ? (
-        <AppLayout onLogout={handleLogout} />
-      ) : (
-        <LoginPage onLogin={handleLogin} />
-      )}
-    </>
+  return isLoggedIn ? (
+    <AppLayout onLogout={handleLogout} />
+  ) : (
+    <LoginPage onLogin={handleLogin} />
   );
 }
+
+// =========================================
+// ROOT APP
+// =========================================
 
 export default function App() {
   return (
