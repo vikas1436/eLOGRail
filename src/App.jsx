@@ -151,7 +151,7 @@ function AppLayout({ onLogout }) {
   return (
     <div className="app-shell">
 
-      <Sidebar />
+      <Sidebar key="sidebar-on-load" />
 
       <main className="main-area">
 

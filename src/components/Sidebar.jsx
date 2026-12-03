@@ -1,281 +1,221 @@
 
-import { useEffect, useRef, useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 import {
+  LayoutDashboard,
   Settings,
   Database,
+  ChevronDown,
+  ChevronRight,
   Building2,
-  Receipt,
+  FileText,
+  ShieldCheck,
   Users,
-  Shield,
-  UserPlus,
   Mail,
   Train,
   Truck,
-  Layers,
   MapPin,
-  Lock,
-  Wrench,
-  Container,
-  Route,
-  Wallet,
   Package,
-  FileText,
-  Boxes,
-  ClipboardList,
-  Landmark,
-  CircleDollarSign,
-  Tags,
-  Warehouse,
-  Network,
-  Menu,
-  X,
-  ChevronRight,
+  CreditCard,
+  Route,
+  Lock,
+  Layers
 } from "lucide-react";
 
-// SETUP MODULES
+export const createSlug = (name) =>
+  name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 export const setupItems = [
   { name: "Company Details", icon: Building2 },
-  { name: "Tax Head Creation", icon: Receipt },
+  { name: "Tax Head Creation", icon: FileText },
   { name: "Tax Head Group", icon: Layers },
-  { name: "Role Creation", icon: Shield },
-  { name: "User Creation", icon: UserPlus },
+  { name: "Role Creation", icon: ShieldCheck },
+  { name: "User Creation", icon: Users },
   { name: "Email Configuration", icon: Mail },
   { name: "Rake Maintenance", icon: Train },
   { name: "Vendor Services", icon: Truck },
-  { name: "Service Mode", icon: Settings },
-  { name: "Service Group", icon: Layers },
+  { name: "Service Mode", icon: Layers },
+  { name: "Service Group", icon: Package },
   { name: "Terminal Location Mapping", icon: MapPin },
   { name: "Customer Services", icon: Users },
   { name: "Change Password", icon: Lock },
-  { name: "Master Maintenance", icon: Wrench },
+  { name: "Master Maintenance", icon: Database }
 ];
 
-// MASTER MODULES
 export const masterItems = [
-  { name: "Container Master", icon: Container },
+  { name: "Container Master", icon: Package },
   { name: "Wagon Master", icon: Train },
-  { name: "Rake Master", icon: Truck },
-  { name: "Base Depot Master", icon: Warehouse },
+  { name: "Rake Master", icon: Train },
+  { name: "Base Depot Master", icon: Building2 },
   { name: "Terminal Master", icon: MapPin },
   { name: "Customer Master", icon: Users },
-  { name: "Vendor Master", icon: UserPlus },
+  { name: "Vendor Master", icon: Truck },
   { name: "Wagon Type Master", icon: Layers },
   { name: "Route Master", icon: Route },
-  { name: "Bank Master", icon: Landmark },
+  { name: "Bank Master", icon: CreditCard },
   { name: "Commodity Master", icon: Package },
-  { name: "Haulage Charges", icon: CircleDollarSign },
-  { name: "Damage Code Master", icon: Tags },
+  { name: "Haulage Charges", icon: FileText },
+  { name: "Damage Code Master", icon: ShieldCheck },
   { name: "Brake Van", icon: Train },
-  { name: "Route Station Details", icon: Network },
-  { name: "Exempted Commodity", icon: FileText },
-  { name: "Inventory Management", icon: Boxes },
-  { name: "Change Request", icon: ClipboardList },
-  { name: "Customer Discount Master", icon: Receipt },
-  { name: "State Code Master", icon: MapPin },
+  { name: "Route Station Details", icon: MapPin },
+  { name: "Exempted Commodity", icon: Package },
+  { name: "Inventory Management", icon: Database },
+  { name: "Change Request", icon: FileText },
+  { name: "Customer Discount Master", icon: CreditCard },
+  { name: "State Code Master", icon: MapPin }
 ];
 
-export const createSlug = (name) =>
-  name.toLowerCase().trim().replace(/\s+/g, "-");
-
-export default function Sidebar() {
-  const [activeMenu, setActiveMenu] = useState("");
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  const sidebarRef = useRef(null);
+function Sidebar() {
   const location = useLocation();
 
-  const menuData = {
-    setup: {
-      title: "SetUp",
-      subtitle: "Configure your workspace",
-      items: setupItems,
-      path: "/setup",
-    },
-    masters: {
-      title: "Masters",
-      subtitle: "Manage master records",
-      items: masterItems,
-      path: "/masters",
-    },
-  };
+  // Reload hone par submenu hamesha closed rahega
+  const [openMenu, setOpenMenu] = useState("");
+
+  const menuItems =
+    openMenu === "setup"
+      ? setupItems
+      : openMenu === "masters"
+      ? masterItems
+      : [];
 
   const toggleMenu = (menu) => {
-    setActiveMenu((previous) => previous === menu ? "" : menu);
+    setOpenMenu((current) => (current === menu ? "" : menu));
   };
 
-  // Close popup when clicking outside
-  useEffect(() => {
-    const handleOutsideClick = (event) => {
-      if (
-        sidebarRef.current &&
-        !sidebarRef.current.contains(event.target)
-      ) {
-        setActiveMenu("");
-      }
-    };
-
-    const handleEscape = (event) => {
-      if (event.key === "Escape") {
-        setActiveMenu("");
-        setMobileOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-    document.addEventListener("keydown", handleEscape);
-
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, []);
-
-  // Close popup after page navigation
-  useEffect(() => {
-    setActiveMenu("");
-    setMobileOpen(false);
-  }, [location.pathname]);
-
-  const selectedMenu = menuData[activeMenu];
+  const handleNavigation = () => {
+    setOpenMenu("");
+  };
 
   return (
-    <div className="sidebar-shell" ref={sidebarRef}>
-      {/* MOBILE HEADER */}
-      <div className="mobile-sidebar-header">
-        <button
-          className="mobile-menu-button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle menu"
-        >
-          {mobileOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
-
-        <span>eLOGRail</span>
-      </div>
-
-      {/* SIDEBAR */}
-      <aside className={`app-sidebar ${mobileOpen ? "mobile-visible" : ""}`}>
+    <>
+      <aside className="app-sidebar">
         <div className="sidebar-brand">
           <div className="brand-logo">
-            <Train size={23} />
+            <LayoutDashboard size={23} />
           </div>
 
           <div className="brand-text">
             <h2>eLOGRail</h2>
-            <span>Enterprise ERP System</span>
+            <span>Enterprise Resource Planning</span>
           </div>
         </div>
 
         <div className="sidebar-divider" />
 
-        <div className="sidebar-section-label">
-          WORKSPACE
-        </div>
+        <div className="sidebar-section-label">MAIN MENU</div>
 
         <nav className="sidebar-navigation">
-          <button
+          <Link
+            to="/"
             className={`sidebar-main-button ${
-              activeMenu === "setup" ? "active" : ""
+              location.pathname === "/" ? "active" : ""
+            }`}
+            onClick={handleNavigation}
+          >
+            <LayoutDashboard size={18} />
+            <span>Dashboard</span>
+          </Link>
+
+          <button
+            type="button"
+            className={`sidebar-main-button ${
+              openMenu === "setup" ? "active" : ""
             }`}
             onClick={() => toggleMenu("setup")}
           >
-            <Settings size={19} />
+            <Settings size={18} />
             <span>SetUp</span>
-            <ChevronRight
-              className={`main-menu-arrow ${
-                activeMenu === "setup" ? "rotated" : ""
-              }`}
-              size={17}
-            />
+
+            {openMenu === "setup" ? (
+              <ChevronDown size={16} />
+            ) : (
+              <ChevronRight size={16} />
+            )}
           </button>
 
           <button
+            type="button"
             className={`sidebar-main-button ${
-              activeMenu === "masters" ? "active" : ""
+              openMenu === "masters" ? "active" : ""
             }`}
             onClick={() => toggleMenu("masters")}
           >
-            <Database size={19} />
+            <Database size={18} />
             <span>Masters</span>
-            <ChevronRight
-              className={`main-menu-arrow ${
-                activeMenu === "masters" ? "rotated" : ""
-              }`}
-              size={17}
-            />
+
+            {openMenu === "masters" ? (
+              <ChevronDown size={16} />
+            ) : (
+              <ChevronRight size={16} />
+            )}
           </button>
         </nav>
 
         <div className="sidebar-bottom">
           <div className="sidebar-bottom-icon">
-            <Shield size={17} />
+            <ShieldCheck size={18} />
           </div>
 
           <div>
-            <strong>System Portal</strong>
-            <span>Version 1.0</span>
+            <strong>eLOGRail ERP</strong>
+            <span>Management System</span>
           </div>
         </div>
       </aside>
 
-      {/* FLOATING POPUP */}
-      {selectedMenu && (
-        <div className="module-popup">
-          <div className="module-popup-header">
+      {openMenu !== "" && (
+        <div className="horizontal-submenu-panel">
+          <div className="horizontal-submenu-header">
             <div>
-              <h3>{selectedMenu.title}</h3>
-              <p>{selectedMenu.subtitle}</p>
+              <h3>
+                {openMenu === "setup"
+                  ? "SetUp Modules"
+                  : "Masters Modules"}
+              </h3>
+
+              <p>Select a module to continue</p>
             </div>
 
             <button
-              className="popup-close-button"
-              onClick={() => setActiveMenu("")}
-              aria-label="Close popup"
+              type="button"
+              className="submenu-close"
+              onClick={() => setOpenMenu("")}
+              title="Close submenu"
             >
-              <X size={19} />
+              ×
             </button>
           </div>
 
-          <div className="module-popup-count">
-            <span>AVAILABLE MODULES</span>
-            <span>{selectedMenu.items.length} Modules</span>
-          </div>
-
-          <div className="module-popup-list">
-            {selectedMenu.items.map((item) => {
+          <div className="horizontal-submenu-list">
+            {menuItems.map((item) => {
               const Icon = item.icon;
-              const slug = createSlug(item.name);
+
+              const path = `/${
+                openMenu === "setup" ? "setup" : "masters"
+              }/${createSlug(item.name)}`;
+
+              const selected = location.pathname === path;
 
               return (
-                <NavLink
+                <Link
                   key={item.name}
-                  to={`${selectedMenu.path}/${slug}`}
-                  className={({ isActive }) =>
-                    `module-popup-item ${isActive ? "selected" : ""}`
-                  }
-                  onClick={() => {
-                    setActiveMenu("");
-                    setMobileOpen(false);
-                  }}
+                  to={path}
+                  className={`horizontal-submenu-item ${
+                    selected ? "selected" : ""
+                  }`}
+                  onClick={handleNavigation}
                 >
-                  <div className="module-item-icon">
-                    <Icon size={18} />
-                  </div>
-
+                  <Icon size={17} />
                   <span>{item.name}</span>
-
-                  <ChevronRight
-                    className="module-item-arrow"
-                    size={16}
-                  />
-                </NavLink>
+                </Link>
               );
             })}
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
+
+export default Sidebar;
