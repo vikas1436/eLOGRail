@@ -470,316 +470,6 @@ input[type="date"] {
 }
 
 /* =========================================
-   ALL MODULES DROPDOWN
-========================================= */
-
-.submenu-backdrop {
-  position: fixed;
-  inset: 76px 0 0;
-  z-index: 130;
-
-  background: rgba(15, 23, 42, 0.15);
-  backdrop-filter: blur(2px);
-}
-
-.horizontal-submenu-panel {
-  position: fixed;
-  top: 76px;
-  left: 0;
-  right: 0;
-  z-index: 135;
-
-  width: 100%;
-  max-height: min(650px, calc(100vh - 90px));
-
-  padding: 22px 32px 15px;
-
-  overflow-x: hidden;
-  overflow-y: auto;
-
-  background: #fff;
-  border-bottom: 1px solid #e5eaf2;
-
-  box-shadow: 0 18px 40px rgba(15, 35, 65, 0.17);
-
-  animation: dropdownAppear 0.2s ease;
-}
-
-@keyframes dropdownAppear {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* PANEL HEADER */
-
-.horizontal-submenu-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-
-  padding-bottom: 17px;
-  margin-bottom: 20px;
-
-  border-bottom: 1px solid #edf0f5;
-}
-
-.submenu-header-title {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.submenu-header-icon {
-  width: 42px;
-  height: 42px;
-
-  display: grid;
-  place-items: center;
-
-  color: #2878e5;
-  background: #edf4ff;
-  border-radius: 11px;
-}
-
-.horizontal-submenu-header h3 {
-  margin: 0;
-  color: #17243b;
-  font-size: 17px;
-  font-weight: 750;
-}
-
-.horizontal-submenu-header p {
-  margin: 5px 0 0;
-  color: #8995a8;
-  font-size: 11px;
-}
-
-.submenu-header-right {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.submenu-header-right > span {
-  padding: 6px 11px;
-
-  color: #2878e5;
-  background: #edf4ff;
-  border-radius: 20px;
-
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.submenu-close {
-  width: 34px;
-  height: 34px;
-
-  display: grid;
-  place-items: center;
-
-  border: 1px solid #e5eaf1;
-  border-radius: 8px;
-
-  background: #fff;
-  color: #64748b;
-
-  transition: 0.2s ease;
-}
-
-.submenu-close:hover {
-  color: #dc2626;
-  background: #fff2f2;
-  border-color: #fecaca;
-}
-
-/* MODULE SECTIONS */
-
-.submenu-module-section {
-  margin-bottom: 23px;
-}
-
-.submenu-section-heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  margin-bottom: 13px;
-}
-
-.submenu-heading-icon {
-  width: 35px;
-  height: 35px;
-
-  display: grid;
-  place-items: center;
-
-  flex-shrink: 0;
-  border-radius: 9px;
-}
-
-.setup-heading-icon {
-  color: #2878e5;
-  background: #edf4ff;
-}
-
-.masters-heading-icon {
-  color: #0c9471;
-  background: #e8f8f2;
-}
-
-.submenu-section-heading h4 {
-  margin: 0;
-  color: #26364d;
-  font-size: 13px;
-  font-weight: 750;
-}
-
-.submenu-section-heading div > span {
-  display: block;
-  margin-top: 4px;
-  color: #8995a7;
-  font-size: 10px;
-}
-
-.submenu-module-count {
-  min-width: 27px;
-  height: 25px;
-
-  display: grid;
-  place-items: center;
-
-  margin-left: auto;
-  padding: 0 8px;
-
-  color: #2878e5;
-  background: #edf4ff;
-  border-radius: 20px;
-
-  font-size: 10px;
-  font-weight: 700;
-}
-
-/* MODULE GRID */
-
-.horizontal-submenu-list {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.horizontal-submenu-item {
-  min-width: 0;
-  min-height: 48px;
-
-  display: flex;
-  align-items: center;
-  gap: 9px;
-
-  padding: 9px 11px;
-
-  color: #4a5b73;
-  background: #fff;
-
-  border: 1px solid #e6ebf2;
-  border-radius: 8px;
-
-  font-size: 11px;
-  font-weight: 550;
-
-  text-decoration: none;
-  transition: all 0.18s ease;
-}
-
-.submenu-item-icon {
-  width: 29px;
-  height: 29px;
-
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-
-  color: #2878e5;
-  background: #f0f5ff;
-  border-radius: 7px;
-}
-
-.submenu-item-name {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.submenu-item-arrow {
-  flex-shrink: 0;
-  color: #b1bdcc;
-  opacity: 0;
-  transition: 0.18s ease;
-}
-
-.horizontal-submenu-item:hover {
-  color: #2166c5;
-  background: #f7faff;
-  border-color: #b7d1f6;
-  transform: translateY(-1px);
-  box-shadow: 0 3px 9px rgba(40, 120, 229, 0.06);
-}
-
-.horizontal-submenu-item:hover .submenu-item-icon {
-  color: #fff;
-  background: #2878e5;
-}
-
-.horizontal-submenu-item:hover .submenu-item-arrow {
-  opacity: 1;
-  color: #2878e5;
-}
-
-.horizontal-submenu-item.selected {
-  color: #2166c5;
-  background: #edf4ff;
-  border-color: #8eb9f0;
-  font-weight: 700;
-}
-
-.horizontal-submenu-item.selected .submenu-item-arrow {
-  opacity: 1;
-  color: #2878e5;
-}
-
-/* PANEL FOOTER */
-
-.submenu-panel-footer {
-  min-height: 35px;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-
-  padding-top: 11px;
-
-  border-top: 1px solid #edf0f5;
-
-  color: #8995a7;
-  font-size: 10px;
-}
-
-.submenu-panel-footer > span:first-child {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* =========================================
    TOPBAR RIGHT SIDE
 ========================================= */
 
@@ -2675,16 +2365,6 @@ input[type="date"] {
     padding: 18px 14px;
   }
 
-  .horizontal-submenu-panel {
-    top: 120px;
-    max-height: calc(100vh - 130px);
-    padding: 17px 15px;
-  }
-
-  .submenu-backdrop {
-    inset: 120px 0 0;
-  }
-
   .top-search-backdrop {
     inset: 120px 0 0;
   }
@@ -2694,10 +2374,6 @@ input[type="date"] {
     left: 0;
     transform: none;
     width: 100%;
-  }
-
-  .horizontal-submenu-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .company-fields-grid {
@@ -2792,32 +2468,6 @@ input[type="date"] {
 
   .page-content {
     padding: 14px 11px;
-  }
-
-  .horizontal-submenu-panel {
-    padding: 14px 11px;
-  }
-
-  .horizontal-submenu-list {
-    grid-template-columns: 1fr;
-    gap: 7px;
-  }
-
-  .horizontal-submenu-item {
-    min-height: 43px;
-  }
-
-  .submenu-header-icon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .horizontal-submenu-header h3 {
-    font-size: 15px;
-  }
-
-  .submenu-header-right > span {
-    display: none;
   }
 
   .company-page-header,
@@ -3599,7 +3249,7 @@ input[type="date"] {
   top: 76px;
   left: 0;
   bottom: 0;
-  width: 350px;
+  width: 265px;
   max-width: 88vw;
   background: #f8fafd;
   border-right: 1px solid #e1e8f1;
@@ -3617,8 +3267,8 @@ input[type="date"] {
 /* DRAWER HEADER */
 
 .side-drawer-header {
-  min-height: 88px;
-  padding: 18px 20px;
+  min-height: 62px;
+  padding: 9px 12px;
   background: linear-gradient(125deg, #172b4d, #244775);
   border-bottom: none;
   color: #ffffff;
@@ -3629,8 +3279,8 @@ input[type="date"] {
 }
 
 .side-drawer-heading-icon {
-  width: 43px;
-  height: 43px;
+  width: 34px;
+  height: 34px;
   border: 1px solid rgba(255,255,255,0.16);
   border-radius: 11px;
   background: rgba(255,255,255,0.12);
@@ -3665,7 +3315,7 @@ input[type="date"] {
 /* DRAWER BODY */
 
 .side-drawer-content {
-  padding: 20px 15px;
+  padding: 8px 9px;
   background: #f8fafd;
 }
 
@@ -3681,8 +3331,8 @@ input[type="date"] {
 /* SECTION CARD */
 
 .side-drawer-section {
-  margin-bottom: 18px;
-  padding: 13px 10px 10px;
+  margin-bottom: 5px;
+  padding: 7px 7px 6px;
   border: 1px solid #e7edf5;
   border-radius: 11px;
   background: #ffffff;
@@ -3690,15 +3340,15 @@ input[type="date"] {
 }
 
 .side-drawer-section-heading {
-  gap: 11px;
-  padding: 2px 4px 13px;
+  gap: 8px;
+  padding: 2px 4px 6px;
   margin-bottom: 8px;
   border-bottom: 1px solid #edf1f6;
 }
 
 .drawer-section-icon {
-  width: 36px;
-  height: 36px;
+  width: 27px;
+  height: 27px;
   border-radius: 9px;
 }
 
@@ -3738,14 +3388,14 @@ input[type="date"] {
 /* MODULE LINKS */
 
 .side-module-list {
-  gap: 3px;
+  gap: 1px;
 }
 
 .side-module-link {
   position: relative;
-  min-height: 41px;
-  gap: 10px;
-  padding: 6px 10px;
+  min-height: 30px;
+  gap: 7px;
+  padding: 4px 7px;
   border: 1px solid transparent;
   border-radius: 7px;
   background: transparent;
@@ -3781,8 +3431,8 @@ input[type="date"] {
 }
 
 .side-module-icon {
-  width: 29px;
-  height: 29px;
+  width: 20px;
+  height: 20px;
   border-radius: 7px;
   background: #f0f3f8;
   color: #74849a;
@@ -3815,8 +3465,8 @@ input[type="date"] {
 /* DRAWER FOOTER */
 
 .side-drawer-footer {
-  min-height: 49px;
-  padding: 0 18px;
+  min-height: 38px;
+  padding: 0 10px;
   background: #ffffff;
   border-top: 1px solid #e7edf4;
   color: #8794a7;
@@ -3894,4 +3544,673 @@ input[type="date"] {
   .side-drawer-section {
     padding: 12px 8px 8px;
   }
+}
+
+
+/* =========================================
+   COMPANY DETAILS - COMPACT SPACING
+========================================= */
+
+/* Main page spacing */
+.setup-page {
+  padding: 0;
+  gap: 12px;
+}
+
+/* Page heading */
+.company-page-header {
+  margin-bottom: 12px;
+}
+
+.company-heading {
+  gap: 10px;
+}
+
+.company-heading-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.company-heading h2 {
+  font-size: 19px;
+  margin: 0;
+}
+
+.company-heading p {
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+/* Form card */
+.company-form-card {
+  padding: 16px 18px;
+  border-radius: 10px;
+}
+
+/* Section heading */
+.company-section-heading {
+  padding-bottom: 9px;
+  margin-bottom: 13px;
+}
+
+.company-section-heading h3 {
+  font-size: 13px;
+  margin: 0;
+}
+
+.company-section-heading p {
+  font-size: 10.5px;
+  margin-top: 3px;
+}
+
+/* Fields layout */
+.company-form-layout {
+  gap: 14px;
+}
+
+.company-fields-grid {
+  gap: 11px 14px;
+}
+
+/* Field labels */
+.company-field label {
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+/* Input boxes */
+.company-field input,
+.company-field select,
+.company-field textarea {
+  min-height: 35px;
+  height: 35px;
+  padding: 0 9px;
+  font-size: 11.5px;
+  border-radius: 6px;
+}
+
+.company-field textarea {
+  min-height: 65px;
+  height: auto;
+  padding: 8px 9px;
+}
+
+/* Logo section */
+.company-logo-upload {
+  min-height: 35px;
+  padding: 7px 9px;
+  font-size: 11px;
+}
+
+.company-logo-field small {
+  font-size: 9.5px;
+  margin-top: 3px;
+}
+
+/* Document type */
+.document-type-panel {
+  padding: 13px;
+  border-radius: 9px;
+}
+
+.document-type-panel h3 {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.document-type-panel p {
+  font-size: 10px;
+  margin-bottom: 10px;
+}
+
+.document-type-options {
+  gap: 6px;
+}
+
+.document-type-option {
+  min-height: 34px;
+  padding: 7px 9px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+/* Footer */
+.company-form-footer {
+  margin-top: 12px;
+  padding-top: 10px;
+  font-size: 10px;
+}
+
+/* Buttons */
+.company-reset-button,
+.company-save-button {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 13px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .company-form-card {
+    padding: 13px;
+  }
+
+  .company-fields-grid {
+    gap: 10px;
+  }
+
+  .company-form-layout {
+    gap: 12px;
+  }
+
+  .document-type-panel {
+    padding: 11px;
+  }
+}
+
+/* =====================================================
+   ELOGRAIL - GLOBAL COMPACT ERP DESIGN SYSTEM
+   Applies to Setup, Masters and All Modules
+===================================================== */
+
+/* GLOBAL VARIABLES */
+:root {
+  --erp-primary: #2563eb;
+  --erp-heading: #183153;
+  --erp-text: #43546b;
+  --erp-muted: #8290a3;
+  --erp-border: #e1e8f0;
+  --erp-bg: #f4f7fb;
+  --erp-white: #ffffff;
+}
+
+/* COMMON MODULE PAGE */
+.setup-page,
+.module-workspace,
+.tax-head-page,
+.tax-group-page,
+.role-page,
+.master-page {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* ALL MODULE HEADERS */
+.company-page-header,
+.tax-head-header,
+.module-page-heading,
+.tax-group-header,
+.role-page-header,
+.master-page-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 55px;
+  padding: 8px 0;
+  margin: 0 0 10px;
+
+  background: var(--erp-bg);
+  border-bottom: 1px solid var(--erp-border);
+}
+
+/* COMMON HEADING */
+.company-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.company-heading-icon {
+  width: 35px !important;
+  height: 35px !important;
+  border-radius: 9px !important;
+}
+
+.company-heading h2,
+.tax-head-header h2,
+.module-page-heading h2,
+.tax-group-header h2,
+.role-page-header h2,
+.master-page-header h2 {
+  margin: 0;
+  color: var(--erp-heading);
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.3px;
+}
+
+.company-heading p,
+.tax-head-header p,
+.module-page-heading p,
+.tax-group-header p,
+.role-page-header p,
+.master-page-header p {
+  margin: 2px 0 0;
+  color: var(--erp-muted);
+  font-size: 10px;
+}
+
+/* COMMON FORM CARDS */
+.company-form-card,
+.tax-form-card,
+.tax-tree-card,
+.tax-group-card,
+.tax-group-list-card,
+.role-main-card,
+.role-list-card {
+  padding: 12px 15px;
+  margin-bottom: 10px;
+  background: var(--erp-white);
+  border: 1px solid var(--erp-border);
+  border-radius: 9px;
+  box-shadow: 0 2px 10px rgba(30, 50, 80, 0.045);
+}
+
+/* COMMON SECTION HEADINGS */
+.company-section-heading,
+.tax-card-heading,
+.tax-group-section-heading,
+.role-section-heading {
+  padding-bottom: 7px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #edf1f6;
+}
+
+.company-section-heading h3,
+.tax-card-heading h3,
+.tax-group-section-heading h3,
+.role-section-heading h3 {
+  margin: 0;
+  color: #294568;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.company-section-heading p,
+.tax-card-heading p,
+.tax-group-section-heading p,
+.role-section-heading p {
+  margin: 2px 0 0;
+  color: var(--erp-muted);
+  font-size: 9.5px;
+}
+
+/* COMMON FORM LAYOUT */
+.company-form-layout,
+.tax-head-layout {
+  gap: 10px;
+}
+
+.company-fields-grid {
+  gap: 8px 12px;
+}
+
+/* COMMON FIELD LABELS */
+.company-field label,
+.tax-field label,
+.tax-group-field label,
+.role-name-field label {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--erp-text);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+/* COMMON INPUTS */
+.company-field input,
+.company-field select,
+.company-field textarea,
+.tax-field input,
+.tax-field select,
+.tax-group-field input,
+.tax-group-field select,
+.role-name-field input {
+  width: 100%;
+  min-height: 31px;
+  height: 31px;
+  padding: 0 8px;
+  color: var(--erp-text);
+  font-size: 10.5px;
+  background: #fcfdff;
+  border: 1px solid #dce4ee;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+
+.company-field textarea {
+  height: 52px;
+  min-height: 52px;
+  padding: 7px 8px;
+}
+
+.company-field input:focus,
+.company-field select:focus,
+.company-field textarea:focus,
+.tax-field input:focus,
+.tax-field select:focus,
+.tax-group-field input:focus,
+.tax-group-field select:focus,
+.role-name-field input:focus {
+  outline: none;
+  border-color: #79a5ef;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.09);
+  background: white;
+}
+
+/* DOCUMENT TYPE */
+.document-type-panel {
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.document-type-panel h3 {
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.document-type-panel p {
+  font-size: 9px;
+  margin-bottom: 7px;
+}
+
+.document-type-options {
+  gap: 5px;
+}
+
+.document-type-option {
+  min-height: 29px;
+  padding: 5px 8px;
+  font-size: 10px;
+  border-radius: 5px;
+}
+
+/* LOGO UPLOAD */
+.company-logo-upload {
+  min-height: 31px;
+  padding: 5px 8px;
+  font-size: 10px;
+  border-radius: 5px;
+}
+
+.company-logo-field small {
+  font-size: 9px;
+}
+
+/* COMMON BUTTONS */
+.company-reset-button,
+.company-save-button,
+.tax-new-button,
+.tax-save-button,
+.tax-clear-button,
+.tax-group-save-button,
+.tax-group-clear-button,
+.role-new-button {
+  min-height: 30px;
+  height: 30px;
+  padding: 0 11px;
+  font-size: 10px;
+  border-radius: 5px;
+}
+
+/* BUTTON GROUPS */
+.company-header-actions,
+.tax-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+/* COMMON FOOTER */
+.company-form-footer,
+.tax-mandatory-note {
+  margin-top: 8px;
+  padding-top: 7px;
+  font-size: 9px;
+}
+
+/* COMMON TABLES */
+.tax-group-table,
+.role-permission-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tax-group-table th,
+.role-permission-table th {
+  padding: 9px 11px;
+  font-size: 10px;
+  background: #f1f5fb;
+  color: #345273;
+}
+
+.tax-group-table td,
+.role-permission-table td {
+  padding: 8px 11px;
+  font-size: 10px;
+  border-bottom: 1px solid #edf1f6;
+}
+
+/* MODULE CONTENT */
+.module-page-heading {
+  padding: 10px 13px;
+  min-height: 45px;
+  background: #ffffff;
+  border: 1px solid var(--erp-border);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(30, 50, 80, 0.04);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .company-page-header,
+  .tax-head-header,
+  .module-page-heading,
+  .tax-group-header,
+  .role-page-header,
+  .master-page-header {
+    min-height: 48px;
+    padding: 7px 0;
+  }
+
+  .company-form-card,
+  .tax-form-card,
+  .tax-tree-card,
+  .tax-group-card,
+  .role-main-card {
+    padding: 10px;
+  }
+
+  .company-fields-grid {
+    gap: 8px;
+  }
+
+  .company-form-layout,
+  .tax-head-layout {
+    gap: 9px;
+  }
+}
+
+@media (max-width: 480px) {
+  .company-page-header,
+  .tax-head-header {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .company-heading h2,
+  .tax-head-header h2,
+  .module-page-heading h2 {
+    font-size: 15px;
+  }
+
+  .company-heading p,
+  .tax-head-header p {
+    font-size: 9px;
+  }
+
+  .company-header-actions {
+    gap: 5px;
+  }
+}
+
+/* ==========================================
+   FINAL FIX - MODULE HEADER ALWAYS VISIBLE
+========================================== */
+
+.app-shell {
+  height: 100vh !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.topbar {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  z-index: 2000 !important;
+}
+
+.main-area {
+  flex: 1 1 auto !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.page-content {
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 0 20px 20px !important;
+}
+
+/* All module headings */
+.company-page-header,
+.tax-head-header,
+.tax-group-header,
+.role-page-header,
+.master-page-header,
+.module-page-heading,
+.page-header,
+.module-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  background: #f4f7fb !important;
+  margin-top: 0 !important;
+  padding: 12px 0 !important;
+  border-bottom: 1px solid #e1e8f0 !important;
+}
+
+/* Scrollbar */
+.page-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.page-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+/* =====================================
+   COMPACT SPACING - ALL MODULE FORMS
+===================================== */
+
+/* Form cards */
+.company-form-card,
+.tax-form-card,
+.tax-tree-card,
+.form-card,
+.module-form-card {
+  padding: 12px 14px !important;
+  margin-bottom: 10px !important;
+}
+
+/* Section headings */
+.company-section-heading {
+  margin-bottom: 8px !important;
+  padding-bottom: 6px !important;
+}
+
+/* Form grid spacing */
+.company-form-layout,
+.company-fields-grid,
+.form-grid {
+  gap: 8px 12px !important;
+}
+
+/* Individual fields */
+.company-field,
+.form-group,
+.form-field {
+  margin-bottom: 5px !important;
+  gap: 3px !important;
+}
+
+/* Labels */
+.company-field label,
+.form-group label,
+.form-field label {
+  margin-bottom: 2px !important;
+  font-size: 11px !important;
+}
+
+/* Inputs, select and textarea */
+.company-field input,
+.company-field select,
+.company-field textarea,
+.form-group input,
+.form-group select,
+.form-group textarea,
+.form-field input,
+.form-field select,
+.form-field textarea {
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 5px 9px !important;
+  font-size: 12px !important;
+}
+
+/* Textarea */
+.company-field textarea,
+.form-group textarea,
+.form-field textarea {
+  min-height: 55px !important;
+  height: auto !important;
+}
+
+/* Buttons */
+.company-reset-button,
+.company-save-button,
+button {
+  margin-top: 3px;
+}
+
+/* Form footer */
+.company-form-footer {
+  margin-top: 10px !important;
+  padding-top: 8px !important;
+}
+
+/* Tables */
+table th,
+table td {
+  padding: 6px 9px !important;
+  font-size: 12px !important;
+}
+
+/* Reduce vertical gaps between sections */
+.company-form-card > *,
+.tax-form-card > * {
+  margin-bottom: 8px;
 }
