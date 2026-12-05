@@ -1,17 +1,31 @@
+
+@import "tailwindcss";
+
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
 }
 
 html,
 body,
 #root {
-  min-height: 100%;
   width: 100%;
+  min-height: 100%;
+  margin: 0;
 }
 
 body {
-  font-family: Inter, Arial, sans-serif;
+  font-family: "Segoe UI", Arial, sans-serif;
   background: #f4f7fb;
+  color: #26364d;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
 }

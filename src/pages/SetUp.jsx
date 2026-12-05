@@ -1,18 +1,22 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { setupItems, createSlug } from "../components/Sidebar";
 import {
   Building2,
   Upload,
   Save,
   RotateCcw,
-  FileText,
+  Plus,
+  Trash2,
+  Edit,
   FolderTree,
+  FileText,
+  Eye,
+  X,
 } from "lucide-react";
 
-import { setupItems, createSlug } from "../components/Sidebar";
-
-const initialCompanyForm = {
+const initialForm = {
   companyCode: "",
   companyName: "",
   pan: "",
@@ -30,7 +34,76 @@ const initialCompanyForm = {
   country: "India",
   pin: "",
   documentType: "Import",
+  logo: null,
 };
+
+
+const COMPANY_DOCUMENTS = [
+  { key: "panCard", label: "PAN Card", required: true },
+  { key: "gstCertificate", label: "GST Registration Certificate", required: false },
+  { key: "addressProof", label: "Registered Office Address Proof", required: true },
+  { key: "tanLetter", label: "TAN Allotment Letter", required: false },
+];
+
+const COMPANY_DOC_DB = "eLOGRailCompanyDocuments";
+const COMPANY_DOC_STORE = "documents";
+
+function openCompanyDocumentDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(COMPANY_DOC_DB, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(COMPANY_DOC_STORE)) {
+        db.createObjectStore(COMPANY_DOC_STORE);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function saveCompanyDocumentBlob(key, file) {
+  const db = await openCompanyDocumentDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(COMPANY_DOC_STORE, "readwrite");
+    transaction.objectStore(COMPANY_DOC_STORE).put(file, key);
+    transaction.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
+  });
+}
+
+async function getCompanyDocumentBlob(key) {
+  const db = await openCompanyDocumentDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(COMPANY_DOC_STORE, "readonly");
+    const request = transaction.objectStore(COMPANY_DOC_STORE).get(key);
+    request.onsuccess = () => resolve(request.result || null);
+    request.onerror = () => reject(request.error);
+    transaction.oncomplete = () => db.close();
+  });
+}
+
+async function deleteCompanyDocumentBlob(key) {
+  const db = await openCompanyDocumentDB();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(COMPANY_DOC_STORE, "readwrite");
+    transaction.objectStore(COMPANY_DOC_STORE).delete(key);
+    transaction.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      db.close();
+      reject(transaction.error);
+    };
+  });
+}
 
 const defaultTaxHeads = [
   "Transportation of Goods by Road",
@@ -40,34 +113,249 @@ const defaultTaxHeads = [
   "CGST",
 ];
 
-function getSavedCompany() {
-  try {
-    const saved = localStorage.getItem("elograil_company_details");
-    return saved
-      ? { ...initialCompanyForm, ...JSON.parse(saved) }
-      : initialCompanyForm;
-  } catch {
-    return initialCompanyForm;
-  }
-}
 
-function getSavedTaxHeads() {
-  try {
-    const saved = localStorage.getItem("elograil_tax_heads");
+//Roll Creation 
+const createEmptyTaxGroup = () => ({
+  taxGroupCode: "",
+  validFrom: "",
+  validTo: "",
+  rows: Array.from({ length: 12 }, () => ({
+    taxHead: "",
+    percentage: "",
+  })),
+});
 
-    return saved
-      ? JSON.parse(saved)
-      : defaultTaxHeads.map((name, index) => ({
-          id: index + 1,
-          taxHeadName: name,
-          accountsMapCode: "",
-        }));
+
+const ROLE_MENU_ITEMS = [
+  "Container Inventory",
+  "Train Position",
+  "Setup",
+  "Chassis Stuffing",
+  "Masters",
+  "Sales",
+  "Rail",
+  "Terminal",
+  "Company Details",
+  "Booking",
+  "Road",
+  "Invoicing",
+  "Other CTO",
+  "Reports",
+  "Tax Head Creation",
+  "Tax Head Group",
+  "Role Creation",
+  "User Master",
+  "Email Configuration",
+  "Container Master",
+  "Customer Profile Creation",
+  "Sales Call Log Monitoring",
+  "Rate Master",
+  "Rate Approval",
+  "Cost Approval",
+  "Rake Examination",
+  "Rake Planning",
+  "Train Load Plan",
+  "Rake Arrival & Departure",
+  "Domestic Booking",
+  "Domestic Forwarding Note",
+  "Exim Booking",
+  "Rake Discharging",
+  "Exim Forwarding Note",
+  "IWB Generation",
+  "Loaded Container Gate Out",
+  "Gate In Pass",
+  "Credit Control Definition",
+  "Service Request - Cost",
+  "Train Tally Sheet",
+  "Wagon Master",
+  "Rake Master",
+  "Base Depot Master",
+  "Terminal Master",
+  "Rake Maintenance",
+  "Vendor Services",
+  "Service Mode",
+  "Service Group",
+  "Customer Master",
+  "Vendor Master",
+  "Terminal Service Charges",
+  "Transportation Rate",
+  "Master",
+  "Booking Cancel Report",
+  "Booking Report Container Wise",
+  "Brokerage Report",
+  "Container Pendency Report",
+  "Container Inventory Report",
+  "Customer Ledger Report",
+  "Gate In Out Container",
+  "Gate In Pendency Report",
+  "Invoice Pending",
+  "Invoice Report",
+  "Rake Wise Revenue",
+  "Rake Wise Expense",
+  "Rate Summary Report",
+  "Sales Revenue Register",
+  "Sales Win Loss",
+  "Service Request Generated",
+  "Terminal Location Mapping",
+  "Wagon Type Master",
+  "Customer Classification",
+  "Vendor Category",
+  "Container Empty Declaration",
+  "Train Position Updation",
+  "Wagon Attachment-Detachment",
+  "Service Request Train - Invoice",
+  "Invoice Generation Train Wise",
+  "Service Request Booking - Invoice",
+  "Invoice Generation Booking Wise",
+  "Invoice Generation - Cabotage",
+  "Rate Detail Report",
+  "Route Master",
+  "Bank Master",
+  "Payment Collection",
+  "Commodity Master",
+  "Service Request Pending",
+  "Service Charges Approval",
+  "Cost Booking",
+  "Stuff JobOrder Pendency",
+  "Terminal Position - Domestic",
+  "Booking Cancelation",
+  "Movement By Road",
+  "Repo By Other CTO",
+  "Terminal Position - Exim",
+  "Transportation Rate Approval",
+  "Customer Services",
+  "Change Password",
+  "Haulage Charges",
+  "Train Position Report",
+  "Train Summary Report",
+  "Advance Rake Planning",
+  "Vendor Rate Master - Tpt",
+  "Wagon Days",
+  "Damage Code Master",
+  "Brake Van",
+  "Train Position Upload",
+  "Route Station Details",
+  "Service Tax Collected",
+  "Ageing Report",
+  "Rake Turn Around Report",
+  "Exempted Commodity",
+  "Business Plan",
+  "Haulage Calculator",
+  "Inventory Management",
+  "DashBoard",
+  "Container Gate In Out",
+  "Container Position Report",
+  "TXR Details",
+  "Movement History - Rake",
+  "Movement History - Container",
+  "Provisional Report",
+  "MIS Report",
+  "Provision Amount",
+  "Lease",
+  "Cont Lease Booking",
+  "Container Lease Details",
+  "Master Maintenance",
+  "Rake Planning",
+  "Profit Loss Report",
+  "Business Analysis",
+  "Rake Execution Report",
+  "Rake Efficiency Report",
+  "Terminal Rake Report",
+  "Commodity Master Report",
+  "Customer Master Report",
+  "Tax Group Report",
+  "Terminal Master Report",
+  "Vendor Master Report",
+  "Cabotage Booking",
+  "User Login History",
+  "Container Transaction",
+  "Change Request",
+  "Edit Forwarding Note",
+  "Service Request Cancellation",
+  "Bulk Upload Container",
+  "Credit Note Report",
+  "Customer Discount Master",
+  "Ledger Statement",
+  "Search CR Note",
+  "Search Cancelled Invoice",
+  "TP Upload",
+  "TP Pendency Report",
+  "Sales Voucher Approval",
+  "Purchase Voucher Approval",
+  "Bond Data",
+  "MIS",
+  "Rake Income",
+  "Invoice Generation - Other CTO",
+  "Process",
+  "Sales >> Call Log (Optional)",
+  "Sales >> Customer Profile (Optional)",
+  "Master>>Customer Master",
+  "Sales>>Rate Master",
+  "Sales >> Rate Approval",
+  "Booking >> Exim Booking",
+  "Booking >> Exim Forwarding Note",
+  "Road>>Job Order Generation (Optional)",
+  "Road>>Gate Pass (Optional)",
+  "Road>>Container Gate In Out (Optional)",
+  "Terminal >>Rake Arrival",
+  "Rail >> Rake Examination (Optional)",
+  "Rail >> Wagon Attachment-Detachment (Optional)",
+  "Rail >> Rake Planning",
+  "Rail >> Train Load Plan",
+  "Rail >> Train Tally Sheet",
+  "Terminal >> Rake Departure",
+  "Invoice >> Service Request Booking-Invoice",
+  "Invoice >> Invoice Generation Booking Wise",
+  "State Code Master",
+  "Line Wise Volume",
+  "Booking Report",
+  "Debit Note Report",
+  "Purchase Report",
+  "Booking History Report",
+  "Change Remark",
+  "Invoice Dispatch Update",
+  "Credit Note",
+  "Debit Note",
+  "Wagon Matching",
+  "Manual RR Data Upload",
+  "Manual Wagon Matching",
+  "Multi RR",
+  "Manual Multi RR Data Upload",
+  "Manual - Multi RR",
+  "Transhipment Plan",
+];
+
+const DEFAULT_ROLE_NAMES = [
+  "ADMIN",
+  "ADMINISTRATOR",
+  "Director",
+  "FBD_USER",
+  "FINANCE",
+  "FINANCE_HEAD",
+  "MANAGEMENT",
+  "New Role",
+  "OPERATION",
+  "PORT",
+  "RAIL",
+  "SALES",
+];
+
+const createEmptyPermissions = () =>
+  ROLE_MENU_ITEMS.map((menu, index) => ({
+    id: index,
+    menu,
+    add: false,
+    edit: false,
+    search: false,
+  }));
+
+
+function readStorage(key, fallback) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallback;
   } catch {
-    return defaultTaxHeads.map((name, index) => ({
-      id: index + 1,
-      taxHeadName: name,
-      accountsMapCode: "",
-    }));
+    return fallback;
   }
 }
 
@@ -78,71 +366,133 @@ export default function SetUp() {
     (item) => createSlug(item.name) === slug
   );
 
-  // COMPANY DETAILS STATES
-  const [companyForm, setCompanyForm] = useState(getSavedCompany);
-  const [logoFile, setLogoFile] = useState(null);
+  // COMPANY DETAILS
+  const [form, setForm] = useState(() => ({
+    ...initialForm,
+    ...readStorage("elograil_company_details", {}),
+    logo: null,
+  }));
+
   const [logoName, setLogoName] = useState("");
-  const [companyMessage, setCompanyMessage] = useState("");
+  const [message, setMessage] = useState("");
+  const [companyDocuments, setCompanyDocuments] = useState({});
 
-  // TAX HEAD STATES
-  const [taxHeads, setTaxHeads] = useState(getSavedTaxHeads);
-  const [taxForm, setTaxForm] = useState({
-    taxHeadName: "",
-    accountsMapCode: "",
-  });
-  const [selectedTaxId, setSelectedTaxId] = useState(null);
-  const [taxMessage, setTaxMessage] = useState("");
+  useEffect(() => {
+    let active = true;
 
-  if (!selectedItem) {
-    return null;
-  }
+    const loadDocuments = async () => {
+      const metadata = readStorage("elograil_company_document_meta", {});
+      const loaded = {};
 
-  // COMPANY FORM CHANGE
-  const handleCompanyChange = (e) => {
-    const { name, value } = e.target;
+      try {
+        for (const [key, details] of Object.entries(metadata)) {
+          const blob = await getCompanyDocumentBlob(key);
+          if (blob) {
+            loaded[key] = {
+              ...details,
+              url: URL.createObjectURL(blob),
+            };
+          }
+        }
+        if (active) setCompanyDocuments(loaded);
+        else Object.values(loaded).forEach((doc) => URL.revokeObjectURL(doc.url));
+      } catch (error) {
+        console.error("Unable to load company documents:", error);
+      }
+    };
 
-    setCompanyForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+    loadDocuments();
+    return () => {
+      active = false;
+    };
+  }, []);
 
-    setCompanyMessage("");
-  };
-
-  // LOGO UPLOAD
-  const handleLogo = (e) => {
+  const handleCompanyDocument = async (key, e) => {
     const file = e.target.files?.[0];
-
     if (!file) return;
 
-    const allowedTypes = [
-      "image/png",
-      "image/jpeg",
-      "image/webp",
-    ];
-
+    const allowedTypes = ["application/pdf", "image/png", "image/jpeg"];
     if (!allowedTypes.includes(file.type)) {
-      setCompanyMessage("Please select PNG, JPG or WEBP file.");
+      setMessage("Please upload a PDF, JPG or PNG document.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage("Each company document must be 5 MB or less.");
+      e.target.value = "";
+      return;
+    }
+
+    try {
+      await saveCompanyDocumentBlob(key, file);
+      setCompanyDocuments((prev) => {
+        if (prev[key]?.url) URL.revokeObjectURL(prev[key].url);
+        return {
+          ...prev,
+          [key]: {
+            name: file.name,
+            type: file.type,
+            size: file.size,
+            url: URL.createObjectURL(file),
+          },
+        };
+      });
+      setMessage("");
+    } catch (error) {
+      console.error(error);
+      setMessage("Unable to upload document. Please try again.");
+    }
+    e.target.value = "";
+  };
+
+  const removeCompanyDocument = async (key) => {
+    try {
+      await deleteCompanyDocumentBlob(key);
+      setCompanyDocuments((prev) => {
+        if (prev[key]?.url) URL.revokeObjectURL(prev[key].url);
+        const updated = { ...prev };
+        delete updated[key];
+        return updated;
+      });
+      setMessage("");
+    } catch (error) {
+      console.error(error);
+      setMessage("Unable to remove document.");
+    }
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setMessage("");
+  };
+
+  const handleLogo = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      setMessage("Please select a PNG, JPG or WEBP logo.");
       e.target.value = "";
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      setCompanyMessage("Logo size must be less than 2 MB.");
+      setMessage("Logo size must be less than 2 MB.");
       e.target.value = "";
       return;
     }
 
-    setLogoFile(file);
+    setForm((prev) => ({ ...prev, logo: file }));
     setLogoName(file.name);
-    setCompanyMessage("");
+    setMessage("");
   };
 
-  // SAVE COMPANY DETAILS
-  const handleCompanySave = (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
 
-    const requiredFields = [
+    const required = [
       "companyCode",
       "companyName",
       "pan",
@@ -153,561 +503,974 @@ export default function SetUp() {
       "pin",
     ];
 
-    const missing = requiredFields.find(
-      (field) => !String(companyForm[field] || "").trim()
-    );
+    if (required.some((key) => !String(form[key] || "").trim())) {
+      setMessage("Please fill all mandatory fields.");
+      return;
+    }
 
-    if (missing) {
-      setCompanyMessage("Please fill all mandatory fields.");
+    if (!companyDocuments.panCard || !companyDocuments.addressProof) {
+      setMessage("Please upload the mandatory PAN Card and Registered Office Address Proof.");
       return;
     }
 
     try {
       localStorage.setItem(
         "elograil_company_details",
-        JSON.stringify(companyForm)
+        JSON.stringify({ ...form, logo: null })
       );
 
-      setCompanyMessage("Company details saved successfully.");
-    } catch (error) {
-      console.error(error);
-      setCompanyMessage("Unable to save company details.");
+      const documentMetadata = Object.fromEntries(
+        Object.entries(companyDocuments).map(([key, doc]) => [
+          key,
+          { name: doc.name, type: doc.type, size: doc.size },
+        ])
+      );
+      localStorage.setItem(
+        "elograil_company_document_meta",
+        JSON.stringify(documentMetadata)
+      );
+
+      setMessage("Company Details saved successfully.");
+    } catch {
+      setMessage("Unable to save company details.");
     }
   };
 
-  // RESET COMPANY FORM
-  const handleCompanyReset = () => {
-    setCompanyForm(initialCompanyForm);
-    setLogoFile(null);
+  const handleReset = async () => {
+    setForm(initialForm);
     setLogoName("");
-    setCompanyMessage("");
+    setMessage("");
+
+    try {
+      await Promise.all(
+        Object.keys(companyDocuments).map((key) => deleteCompanyDocumentBlob(key))
+      );
+      Object.values(companyDocuments).forEach((doc) => {
+        if (doc.url) URL.revokeObjectURL(doc.url);
+      });
+      setCompanyDocuments({});
+      localStorage.removeItem("elograil_company_document_meta");
+    } catch (error) {
+      console.error(error);
+      setMessage("Company form reset, but some uploaded files could not be cleared.");
+    }
   };
 
-  // TAX FORM CHANGE
-  const handleTaxChange = (e) => {
-    const { name, value } = e.target;
+  // TAX HEAD CREATION
+  const [taxHeads, setTaxHeads] = useState(() =>
+    readStorage(
+      "elograil_tax_heads",
+      defaultTaxHeads.map((name, index) => ({
+        id: index + 1,
+        taxHeadName: name,
+        accountsMapCode: "",
+      }))
+    )
+  );
 
-    setTaxForm((previous) => ({
-      ...previous,
-      [name]: value,
-    }));
+  const [taxHeadForm, setTaxHeadForm] = useState({
+    taxHeadName: "",
+    accountsMapCode: "",
+  });
 
-    setTaxMessage("");
+  const [editingTaxHead, setEditingTaxHead] = useState(null);
+  const [taxHeadMessage, setTaxHeadMessage] = useState("");
+
+  const saveTaxHeads = (updated) => {
+    setTaxHeads(updated);
+    localStorage.setItem("elograil_tax_heads", JSON.stringify(updated));
   };
 
-  // SAVE / UPDATE TAX HEAD
-  const handleTaxSave = (e) => {
+  const handleTaxHeadSave = (e) => {
     e.preventDefault();
 
-    if (
-      !taxForm.taxHeadName.trim() ||
-      !taxForm.accountsMapCode.trim()
-    ) {
-      setTaxMessage("Please fill all mandatory fields.");
+    if (!taxHeadForm.taxHeadName.trim()) {
+      setTaxHeadMessage("Tax Head Name is required.");
       return;
     }
 
-    let updatedHeads;
+    let updated;
 
-    if (selectedTaxId !== null) {
-      updatedHeads = taxHeads.map((item) =>
-        item.id === selectedTaxId
-          ? { ...item, ...taxForm }
+    if (editingTaxHead !== null) {
+      updated = taxHeads.map((item) =>
+        item.id === editingTaxHead
+          ? { ...item, ...taxHeadForm }
           : item
       );
     } else {
-      updatedHeads = [
+      updated = [
         ...taxHeads,
         {
           id: Date.now(),
-          ...taxForm,
+          ...taxHeadForm,
         },
       ];
     }
 
-    try {
-      localStorage.setItem(
-        "elograil_tax_heads",
-        JSON.stringify(updatedHeads)
-      );
+    saveTaxHeads(updated);
+    setTaxHeadForm({ taxHeadName: "", accountsMapCode: "" });
+    setEditingTaxHead(null);
+    setTaxHeadMessage("Tax Head saved successfully.");
+  };
 
-      setTaxHeads(updatedHeads);
-      setTaxForm({
-        taxHeadName: "",
-        accountsMapCode: "",
-      });
-      setSelectedTaxId(null);
-      setTaxMessage("Tax Head saved successfully.");
+  const editTaxHead = (item) => {
+    setTaxHeadForm({
+      taxHeadName: item.taxHeadName,
+      accountsMapCode: item.accountsMapCode || "",
+    });
+    setEditingTaxHead(item.id);
+    setTaxHeadMessage("");
+  };
+
+  const deleteTaxHead = (id) => {
+    if (!window.confirm("Delete this Tax Head?")) return;
+    saveTaxHeads(taxHeads.filter((item) => item.id !== id));
+  };
+
+  const clearTaxHead = () => {
+    setTaxHeadForm({ taxHeadName: "", accountsMapCode: "" });
+    setEditingTaxHead(null);
+    setTaxHeadMessage("");
+  };
+
+  // TAX HEAD GROUP
+  const [taxGroups, setTaxGroups] = useState(() =>
+    readStorage("elograil_tax_groups", [])
+  );
+
+  const [groupForm, setGroupForm] = useState(createEmptyTaxGroup);
+  const [editingGroup, setEditingGroup] = useState(null);
+  const [groupMessage, setGroupMessage] = useState("");
+
+  const saveTaxGroups = (updated) => {
+    setTaxGroups(updated);
+    localStorage.setItem("elograil_tax_groups", JSON.stringify(updated));
+  };
+
+  const updateGroupField = (e) => {
+    const { name, value } = e.target;
+    setGroupForm((prev) => ({ ...prev, [name]: value }));
+    setGroupMessage("");
+  };
+
+  const updateGroupRow = (index, field, value) => {
+    setGroupForm((prev) => ({
+      ...prev,
+      rows: prev.rows.map((row, i) =>
+        i === index ? { ...row, [field]: value } : row
+      ),
+    }));
+  };
+
+  const addGroupRow = () => {
+    setGroupForm((prev) => ({
+      ...prev,
+      rows: [...prev.rows, { taxHead: "", percentage: "" }],
+    }));
+  };
+
+  const removeGroupRow = (index) => {
+    setGroupForm((prev) => ({
+      ...prev,
+      rows: prev.rows.filter((_, i) => i !== index),
+    }));
+  };
+
+  const clearGroup = () => {
+    setGroupForm(createEmptyTaxGroup());
+    setEditingGroup(null);
+    setGroupMessage("");
+  };
+
+  const editGroup = (group) => {
+    setGroupForm({
+      taxGroupCode: group.taxGroupCode,
+      validFrom: group.validFrom,
+      validTo: group.validTo,
+      rows: group.rows?.length
+        ? group.rows
+        : [{ taxHead: "", percentage: "" }],
+    });
+    setEditingGroup(group.id);
+    setGroupMessage("");
+  };
+
+  const saveGroup = (e) => {
+    e.preventDefault();
+
+    if (
+      !groupForm.taxGroupCode.trim() ||
+      !groupForm.validFrom ||
+      !groupForm.validTo
+    ) {
+      setGroupMessage("Please fill all mandatory fields.");
+      return;
+    }
+
+    if (groupForm.validTo < groupForm.validFrom) {
+      setGroupMessage("Valid To must be after Valid From.");
+      return;
+    }
+
+    const filledRows = groupForm.rows.filter(
+      (row) => row.taxHead || row.percentage !== ""
+    );
+
+    const invalidRow = filledRows.some(
+      (row) =>
+        !row.taxHead ||
+        row.percentage === "" ||
+        Number(row.percentage) < 0 ||
+        Number(row.percentage) > 100
+    );
+
+    if (invalidRow) {
+      setGroupMessage(
+        "Please select Tax Head and enter percentage between 0 and 100."
+      );
+      return;
+    }
+
+    const duplicate = taxGroups.some(
+      (group) =>
+        group.taxGroupCode.toLowerCase() ===
+          groupForm.taxGroupCode.trim().toLowerCase() &&
+        group.id !== editingGroup
+    );
+
+    if (duplicate) {
+      setGroupMessage("This Tax Group Code already exists.");
+      return;
+    }
+
+    const record = {
+      ...groupForm,
+      taxGroupCode: groupForm.taxGroupCode.trim(),
+      rows: filledRows,
+      id: editingGroup || Date.now(),
+    };
+
+    const updated = editingGroup
+      ? taxGroups.map((group) =>
+          group.id === editingGroup ? record : group
+        )
+      : [...taxGroups, record];
+
+    saveTaxGroups(updated);
+    clearGroup();
+    setGroupMessage("Tax Group saved successfully.");
+  };
+
+  const deleteGroup = (id) => {
+    if (!window.confirm("Delete this Tax Group?")) return;
+    saveTaxGroups(taxGroups.filter((group) => group.id !== id));
+  };
+
+
+  // Roll Creation 
+
+  // ROLE CREATION
+  const [roleNames, setRoleNames] = useState(() =>
+    readStorage("elograil_role_names", DEFAULT_ROLE_NAMES)
+  );
+
+  const [selectedRole, setSelectedRole] = useState("ADMIN");
+  const [newRoleName, setNewRoleName] = useState("");
+
+  const [rolePermissions, setRolePermissions] = useState(() =>
+    createEmptyPermissions()
+  );
+
+  const [roleMessage, setRoleMessage] = useState("");
+
+  const loadRole = (roleName) => {
+    setSelectedRole(roleName);
+    setNewRoleName("");
+
+    const savedRoles = readStorage("elograil_roles", {});
+    const savedPermissions = savedRoles[roleName];
+
+    setRolePermissions(
+      savedPermissions?.length
+        ? savedPermissions
+        : createEmptyPermissions()
+    );
+
+    setRoleMessage("");
+  };
+
+  const handleRolePermission = (index, field, checked) => {
+    setRolePermissions((prev) =>
+      prev.map((item, i) =>
+        i === index ? { ...item, [field]: checked } : item
+      )
+    );
+    setRoleMessage("");
+  };
+
+  const handleRoleSave = (e) => {
+    e.preventDefault();
+
+    const finalRoleName =
+      selectedRole === "New Role"
+        ? newRoleName.trim()
+        : selectedRole;
+
+    if (!finalRoleName) {
+      setRoleMessage("Please enter Role Name.");
+      return;
+    }
+
+    const savedRoles = readStorage("elograil_roles", {});
+
+    savedRoles[finalRoleName] = rolePermissions;
+
+    const updatedNames = roleNames.includes(finalRoleName)
+      ? roleNames
+      : [...roleNames.filter((name) => name !== "New Role"), finalRoleName, "New Role"];
+
+    try {
+      localStorage.setItem("elograil_roles", JSON.stringify(savedRoles));
+      localStorage.setItem("elograil_role_names", JSON.stringify(updatedNames));
+
+      setRoleNames(updatedNames);
+      setSelectedRole(finalRoleName);
+      setNewRoleName("");
+      setRoleMessage("Role permissions saved successfully.");
     } catch (error) {
       console.error(error);
-      setTaxMessage("Unable to save Tax Head.");
+      setRoleMessage("Unable to save role permissions.");
     }
   };
 
-  // SELECT TAX HEAD
-  const handleTaxSelect = (item) => {
-    setSelectedTaxId(item.id);
-
-    setTaxForm({
-      taxHeadName: item.taxHeadName,
-      accountsMapCode: item.accountsMapCode,
-    });
-
-    setTaxMessage("");
+  const resetRolePermissions = () => {
+    setRolePermissions(createEmptyPermissions());
+    setRoleMessage("");
   };
 
-  // NEW TAX HEAD
-  const handleNewTax = () => {
-    setSelectedTaxId(null);
 
-    setTaxForm({
-      taxHeadName: "",
-      accountsMapCode: "",
-    });
 
-    setTaxMessage("");
-  };
+  if (!selectedItem) return null;
 
   return (
-    <div className="setup-page">
+    <div className="w-full space-y-4 pb-6">
 
-      {/* =================================
-          COMPANY DETAILS
-      ================================= */}
-
+      {/* COMPANY DETAILS */}
       {selectedItem.name === "Company Details" && (
-        <form onSubmit={handleCompanySave}>
-
-          <div className="company-page-header">
-            <div className="company-heading">
-              <div className="company-heading-icon">
+        <form onSubmit={handleSubmit}>
+          <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 py-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
                 <Building2 size={22} />
               </div>
-
               <div>
-                <h2>Company Details</h2>
-                <p>Enter and manage your company information</p>
+                <h2 className="text-lg font-bold text-slate-800">Company Details</h2>
+                <p className="mt-1 text-xs text-slate-500">Enter and manage your company information</p>
               </div>
             </div>
 
-            <div className="company-header-actions">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="company-reset-button"
-                onClick={handleCompanyReset}
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+                onClick={handleReset}
               >
-                <RotateCcw size={16} />
-                Reset
+                <RotateCcw size={16} /> Reset
               </button>
-
-              <button
-                type="submit"
-                className="company-save-button"
-              >
-                <Save size={16} />
-                Save Details
+              <button type="submit" className="inline-flex h-9 items-center gap-2 rounded-lg bg-blue-600 px-3 text-xs font-semibold text-white transition hover:bg-blue-700">
+                <Save size={16} /> Save Details
               </button>
             </div>
           </div>
 
-          <div className="company-form-card">
-
-            <div className="company-section-heading">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="mb-4 border-b border-slate-100 pb-3">
               <div>
-                <h3>Company Information</h3>
-                <p>Basic registration and contact information</p>
+                <h3 className="text-sm font-semibold text-slate-800">Company Information</h3>
+                <p className="mt-1 text-xs text-slate-500">Basic registration and contact information</p>
               </div>
             </div>
 
-            <div className="company-form-layout">
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_230px]">
+              <div className="grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+                {[
+                  ["companyCode", "Company Code", true],
+                  ["companyName", "Company Name", true],
+                  ["pan", "PAN", true],
+                  ["tan", "TAN", true],
+                  ["serviceTaxRegNo", "Service Tax Reg No", true],
+                  ["financeMapCode", "Finance Map Code"],
+                  ["contactPerson", "Contact Person", true],
+                  ["contactNumber", "Contact Number"],
+                  ["emailId", "Email ID"],
+                  ["registeredAddress", "Registered Address", true],
+                  ["companyWebsite", "Company Website"],
+                  ["ciNo", "CI No"],
+                  ["pin", "Pin", true],
+                ].map(([name, label, required]) => (
+                  <div className="flex min-w-0 flex-col gap-1.5" key={name}>
+                    <label className="text-xs font-medium text-slate-600">
+                      {label} {required && <span className="text-red-500">*</span>}
+                    </label>
+                    <input
+                      name={name}
+                      value={form[name] || ""}
+                      onChange={handleChange}
+                      placeholder={`Enter ${label}`}
+                      className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-50"
+                      required={!!required}
+                      type={
+                        name === "emailId"
+                          ? "email"
+                          : name === "contactNumber"
+                          ? "tel"
+                          : name === "companyWebsite"
+                          ? "url"
+                          : "text"
+                      }
+                    />
+                  </div>
+                ))}
 
-              <div className="company-fields-grid">
-
-                <div className="company-field">
-                  <label>Company Code <span>*</span></label>
-                  <input
-                    name="companyCode"
-                    value={companyForm.companyCode}
-                    onChange={handleCompanyChange}
-                    placeholder="Enter company code"
-                    required
-                  />
-                </div>
-
-                <div className="company-field">
-                  <label>Company Name <span>*</span></label>
-                  <input
-                    name="companyName"
-                    value={companyForm.companyName}
-                    onChange={handleCompanyChange}
-                    placeholder="Enter company name"
-                    required
-                  />
-                </div>
-
-                <div className="company-field">
-                  <label>PAN <span>*</span></label>
-                  <input
-                    name="pan"
-                    value={companyForm.pan}
-                    onChange={handleCompanyChange}
-                    placeholder="Enter PAN number"
-                    required
-                  />
-                </div>
-
-                <div className="company-field">
-                  <label>TAN <span>*</span></label>
-                  <input
-                    name="tan"
-                    value={companyForm.tan}
-                    onChange={handleCompanyChange}
-                    placeholder="Enter TAN number"
-                    required
-                  />
-                </div>
-
-                <div className="company-field">
-                  <label>Service Tax Reg No <span>*</span></label>
-                  <input
-                    name="serviceTaxRegNo"
-                    value={companyForm.serviceTaxRegNo}
-                    onChange={handleCompanyChange}
-                    placeholder="Enter service tax registration number"
-                    required
-                  />
-                </div>
-
-                <div className="company-field">
-                  <label>Finance Map Code</label>
-                  <input
-                    name="financeMapCode"
-                    value={companyForm.financeMapCode}
-                    onChange={handleCompanyChange}
-                    placeholder="Enter finance map code"
-                  />
-                </div>
-
-                <div className="company-field">
-                  <label>Contact Person <span>*</span></label>
-                  <input
-                    name="contactPerson"
-                    value={companyForm.contactPerson}
-                    onChange={handleCompanyChange}
-                    placeholder="Enter contact person"
-                    required
-                  />
-                </div>
-
-                <div className="company-field">
-                  <label>Contact Number</label>
-                  <input
-                    type="tel"
-                    name="contactNumber"
-                    value={companyForm.contactNumber}
-                    onChange={handleCompanyChange}
-                    placeholder="Enter contact number"
-                  />
-                </div>
-
-                <div className="company-field">
-                  <label>Email ID</label>
-                  <input
-                    type="email"
-                    name="emailId"
-                    value={companyForm.emailId}
-                    onChange={handleCompanyChange}
-                    placeholder="Enter email address"
-                  />
-                </div>
-
-                <div className="company-field">
-                  <label>Registered Address <span>*</span></label>
-                  <input
-                    name="registeredAddress"
-                    value={companyForm.registeredAddress}
-                    onChange={handleCompanyChange}
-                    placeholder="Enter registered address"
-                    required
-                  />
-                </div>
-
-                <div className="company-field">
-                  <label>Company Website</label>
-                  <input
-                    type="url"
-                    name="companyWebsite"
-                    value={companyForm.companyWebsite}
-                    onChange={handleCompanyChange}
-                    placeholder="https://example.com"
-                  />
-                </div>
-
-                <div className="company-field">
-                  <label>City</label>
-                  <select
-                    name="city"
-                    value={companyForm.city}
-                    onChange={handleCompanyChange}
-                  >
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <label className="text-xs font-medium text-slate-600">City</label>
+                  <select name="city" value={form.city} onChange={handleChange} className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-700 outline-none focus:border-blue-400">
                     <option value="">Select City</option>
-                    <option value="New Delhi">New Delhi</option>
-                    <option value="Mumbai">Mumbai</option>
-                    <option value="Surat">Surat</option>
-                    <option value="Noida">Noida</option>
+                    {["New Delhi", "Mumbai", "Surat", "Noida"].map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
                   </select>
                 </div>
 
-                <div className="company-field">
-                  <label>CI No</label>
-                  <input
-                    name="ciNo"
-                    value={companyForm.ciNo}
-                    onChange={handleCompanyChange}
-                    placeholder="Enter CI number"
-                  />
-                </div>
-
-                <div className="company-field">
-                  <label>State</label>
-                  <select
-                    name="state"
-                    value={companyForm.state}
-                    onChange={handleCompanyChange}
-                  >
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <label className="text-xs font-medium text-slate-600">State</label>
+                  <select name="state" value={form.state} onChange={handleChange} className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-700 outline-none focus:border-blue-400">
                     <option value="">Select State</option>
-                    <option value="Delhi">Delhi</option>
-                    <option value="Maharashtra">Maharashtra</option>
-                    <option value="Gujarat">Gujarat</option>
-                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                    {["Delhi", "Maharashtra", "Gujarat", "Uttar Pradesh"].map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
                   </select>
                 </div>
 
-                <div className="company-field">
-                  <label>Country</label>
-                  <select
-                    name="country"
-                    value={companyForm.country}
-                    onChange={handleCompanyChange}
-                  >
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <label className="text-xs font-medium text-slate-600">Country</label>
+                  <select name="country" value={form.country} onChange={handleChange} className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-700 outline-none focus:border-blue-400">
                     <option value="India">India</option>
                     <option value="USA">USA</option>
                   </select>
                 </div>
 
-                <div className="company-field">
-                  <label>Pin <span>*</span></label>
-                  <input
-                    name="pin"
-                    value={companyForm.pin}
-                    onChange={handleCompanyChange}
-                    placeholder="Enter PIN code"
-                    required
-                  />
-                </div>
-
-                <div className="company-field company-logo-field">
+                <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2 lg:col-span-1">
                   <label>Logo</label>
-
-                  <label className="company-logo-upload">
+                  <label className="flex h-10 cursor-pointer items-center gap-2 overflow-hidden rounded-lg border border-dashed border-blue-300 bg-blue-50 px-3 text-xs font-medium text-blue-700 hover:bg-blue-100">
                     <Upload size={19} />
-                    <span>
-                      {logoName || "Choose Company Logo"}
-                    </span>
-
+                    <span>{logoName || "Choose Company Logo"}</span>
                     <input
                       type="file"
                       accept=".png,.jpg,.jpeg,.webp"
+                      className="hidden"
                       onChange={handleLogo}
                     />
                   </label>
-
                   <small>PNG, JPG or WEBP (Max 2 MB)</small>
                 </div>
-
               </div>
 
-              <aside className="document-type-panel">
-                <h3>Select Document Type</h3>
-                <p>Select the applicable company document category</p>
-
-                <div className="document-type-options">
+              <aside className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <h3 className="text-sm font-semibold text-slate-800">Select Document Type</h3>
+                <p className="mt-1 text-xs text-slate-500">Select the applicable company document category</p>
+                <div className="mt-3 flex flex-wrap gap-2">
                   {["Import", "Export", "Domestic"].map((type) => (
                     <label
                       key={type}
-                      className={`document-type-option ${
-                        companyForm.documentType === type ? "active" : ""
+                      className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition ${
+                        form.documentType === type
+                          ? "border-blue-400 bg-blue-50 text-blue-700"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-blue-200"
                       }`}
                     >
                       <input
                         type="radio"
                         name="documentType"
                         value={type}
-                        checked={companyForm.documentType === type}
-                        onChange={handleCompanyChange}
+                        checked={form.documentType === type}
+                        onChange={handleChange}
                       />
-
-                      <span className="document-radio"></span>
+                      <span className="hidden"></span>
                       <span>{type}</span>
                     </label>
                   ))}
                 </div>
               </aside>
-
             </div>
 
-            <div className="company-form-footer">
-              <span><strong>*</strong> Mandatory field</span>
-
-              {companyMessage && (
-                <span className="company-form-message">
-                  {companyMessage}
+            {/* COMPANY DOCUMENT UPLOADS */}
+            <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-800">Company Documents</h3>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Upload company certificates and address proof (PDF, JPG or PNG; maximum 5 MB each)
+                  </p>
+                </div>
+                <span className="rounded-full bg-blue-50 px-3 py-1 text-[11px] font-semibold text-blue-700">
+                  {Object.keys(companyDocuments).length} / 4 Uploaded
                 </span>
-              )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {COMPANY_DOCUMENTS.map((docType) => {
+                  const uploaded = companyDocuments[docType.key];
+                  return (
+                    <div
+                      key={docType.key}
+                      className="min-w-0 rounded-lg border border-slate-200 bg-white p-3"
+                    >
+                      <div className="mb-3 flex items-start gap-2">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                          <FileText size={17} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-semibold text-slate-700">{docType.label}</p>
+                          <p className={`mt-1 text-[10px] font-semibold ${docType.required ? "text-red-600" : "text-slate-400"}`}>
+                            {docType.required ? "Mandatory *" : "If applicable"}
+                          </p>
+                        </div>
+                      </div>
+
+                      {uploaded ? (
+                        <div className="rounded-md bg-emerald-50 px-2.5 py-2">
+                          <p className="truncate text-[11px] font-medium text-emerald-800" title={uploaded.name}>
+                            {uploaded.name}
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-emerald-700">
+                            {(uploaded.size / (1024 * 1024)).toFixed(2)} MB
+                          </p>
+                          <div className="mt-2 flex items-center gap-3">
+                            <a
+                              href={uploaded.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 hover:underline"
+                            >
+                              <Eye size={13} /> Preview
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => removeCompanyDocument(docType.key)}
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-600 hover:underline"
+                            >
+                              <X size={13} /> Remove
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="rounded-md border border-dashed border-slate-200 px-2 py-2 text-center text-[11px] text-slate-400">
+                          No document uploaded
+                        </p>
+                      )}
+
+                      <label className="mt-2 flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-blue-200 bg-blue-50 px-2 text-[11px] font-semibold text-blue-700 transition hover:bg-blue-100">
+                        <Upload size={13} />
+                        {uploaded ? "Replace Document" : "Upload Document"}
+                        <input
+                          type="file"
+                          accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                          className="hidden"
+                          onChange={(e) => handleCompanyDocument(docType.key, e)}
+                        />
+                      </label>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+              <span><strong>*</strong> Mandatory field</span>
+              {message && <span className="font-medium text-blue-700">{message}</span>}
+            </div>
           </div>
         </form>
       )}
 
-      {/* =================================
-          TAX HEAD CREATION
-      ================================= */}
-
+      {/* TAX HEAD CREATION */}
       {selectedItem.name === "Tax Head Creation" && (
-        <div className="tax-head-page">
-
-          <div className="tax-head-header">
+        <div className="w-full space-y-4 pb-6">
+          <div className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-slate-50 py-3">
             <div>
-              <h2>Tax Head Master</h2>
-              <p>Create and manage tax head information</p>
+              <h2 className="text-lg font-bold text-slate-800">Tax Head Creation</h2>
+              <p className="mt-1 text-xs text-slate-500">Create and manage tax heads</p>
             </div>
-
-            <button
-              type="button"
-              className="tax-new-button"
-              onClick={handleNewTax}
-            >
-              + New Tax Head
-            </button>
           </div>
 
-          <div className="tax-head-layout">
+          <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.2fr)]">
+            <form className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" onSubmit={handleTaxHeadSave}>
+              <h3>{editingTaxHead ? "Update Tax Head" : "Create Tax Head"}</h3>
 
-            <div className="tax-form-card">
-              <div className="tax-card-heading">
-                <h3>
-                  {selectedTaxId ? "Edit Tax Head" : "Tax Head Details"}
-                </h3>
-                <p>Enter tax head and accounts mapping information</p>
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <label className="text-xs font-medium text-slate-600">Tax Head Name <span className="text-red-500">*</span></label>
+                <input
+                  value={taxHeadForm.taxHeadName}
+                  onChange={(e) =>
+                    setTaxHeadForm((prev) => ({
+                      ...prev,
+                      taxHeadName: e.target.value,
+                    }))
+                  }
+                  placeholder="Enter Tax Head Name"
+                  className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50"
+                  required
+                />
               </div>
 
-              <form onSubmit={handleTaxSave}>
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <label className="text-xs font-medium text-slate-600">Accounts Map Code</label>
+                <input
+                  value={taxHeadForm.accountsMapCode}
+                  onChange={(e) =>
+                    setTaxHeadForm((prev) => ({
+                      ...prev,
+                      accountsMapCode: e.target.value,
+                    }))
+                  }
+                  placeholder="Enter Accounts Map Code"
+                  className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50"
+                />
+              </div>
 
-                <div className="tax-field">
-                  <label>Tax Head Name <span>*</span></label>
-                  <input
-                    name="taxHeadName"
-                    value={taxForm.taxHeadName}
-                    onChange={handleTaxChange}
-                    placeholder="Enter tax head name"
-                    required
-                  />
-                </div>
+              <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+                <button type="button" className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-600 transition hover:bg-slate-100" onClick={clearTaxHead}>
+                  Clear
+                </button>
+                <button type="submit" className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white transition hover:bg-blue-700">
+                  <Save size={15} /> {editingTaxHead ? "Update" : "Save"}
+                </button>
+              </div>
+              {taxHeadMessage && <p className="mt-3 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700">{taxHeadMessage}</p>}
+            </form>
 
-                <div className="tax-field">
-                  <label>Accounts Map Code <span>*</span></label>
-                  <input
-                    name="accountsMapCode"
-                    value={taxForm.accountsMapCode}
-                    onChange={handleTaxChange}
-                    placeholder="Enter accounts map code"
-                    required
-                  />
-                </div>
-
-                <div className="tax-form-actions">
-                  <button
-                    type="button"
-                    className="tax-clear-button"
-                    onClick={handleNewTax}
-                  >
-                    Clear
-                  </button>
-
-                  <button type="submit" className="tax-save-button">
-                    {selectedTaxId ? "Update Tax Head" : "Save Tax Head"}
-                  </button>
-                </div>
-
-                {taxMessage && (
-                  <p className="tax-message">{taxMessage}</p>
-                )}
-
-                <div className="tax-mandatory-note">
-                  <span>*</span> Mandatory field
-                </div>
-
-              </form>
-            </div>
-
-            <div className="tax-tree-card">
-              <div className="tax-card-heading">
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3 text-blue-700 [&>h3]:flex-1 [&>h3]:text-sm [&>h3]:font-semibold [&>h3]:text-slate-800 [&>span]:rounded-full [&>span]:bg-blue-100 [&>span]:px-2.5 [&>span]:py-1 [&>span]:text-xs [&>span]:font-semibold [&>span]:text-blue-700">
+                <FolderTree size={19} />
                 <h3>Tax Head List</h3>
-                <p>Select a tax head to view or edit its details</p>
+                <span>{taxHeads.length}</span>
               </div>
 
-              <div className="tax-tree-list">
-
-                <div className="tax-tree-root">
-                  <span className="tax-tree-folder">▾</span>
-                  <strong>Tax Heads</strong>
-                  <span className="tax-tree-count">{taxHeads.length}</span>
-                </div>
-
+              <div className="max-h-[520px] space-y-1 overflow-y-auto p-3">
                 {taxHeads.map((item) => (
-                  <button
-                    type="button"
-                    key={item.id}
-                    className={`tax-tree-item ${
-                      selectedTaxId === item.id ? "selected" : ""
-                    }`}
-                    onClick={() => handleTaxSelect(item)}
-                  >
-                    <span className="tax-tree-branch">├</span>
-                    <FileText size={15} className="tax-tree-icon" />
-                    <span className="tax-tree-name">
-                      {item.taxHeadName}
-                    </span>
-                    <span className="tax-tree-arrow">›</span>
-                  </button>
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 px-3 py-2.5 text-sm text-slate-700 hover:border-blue-100 hover:bg-blue-50/50 [&>div]:flex [&>div]:items-center [&>div]:gap-1 [&_button]:flex [&_button]:h-8 [&_button]:w-8 [&_button]:items-center [&_button]:justify-center [&_button]:rounded-md [&_button]:text-slate-400 [&_button]:transition [&_button:hover]:bg-blue-100 [&_button:hover]:text-blue-700" key={item.id}>
+                    <span>{item.taxHeadName}</span>
+                    <div>
+                      <button type="button" onClick={() => editTaxHead(item)} title="Edit">
+                        <Edit size={15} />
+                      </button>
+                      <button type="button" onClick={() => deleteTaxHead(item.id)} title="Delete">
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
                 ))}
-
-                {taxHeads.length === 0 && (
-                  <p className="tax-empty">No tax heads available.</p>
-                )}
-
+                {taxHeads.length === 0 && <p className="px-3 py-8 text-center text-xs text-slate-400">No Tax Heads found.</p>}
               </div>
             </div>
-
           </div>
         </div>
       )}
 
-      {/* =================================
-          OTHER SETUP MODULES
-      ================================= */}
-
-      {selectedItem.name !== "Company Details" &&
-        selectedItem.name !== "Tax Head Creation" && (
-          <div className="module-workspace">
-            <div className="module-page-heading">
-              <FolderTree size={21} />
-              <h2>{selectedItem.name}</h2>
+      {/* TAX HEAD GROUP */}
+      {selectedItem.name === "Tax Head Group" && (
+        <div className="w-full space-y-4 pb-6">
+          <div className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-slate-50 py-3">
+            <div>
+              <h2 className="text-lg font-bold text-slate-800">Tax Head Group</h2>
+              <p className="mt-1 text-xs text-slate-500">Create and manage tax groups with applicable percentages</p>
             </div>
           </div>
-        )}
 
+          <div className="grid grid-cols-1 items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_320px]">
+            <form className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" onSubmit={saveGroup}>
+              <h3>{editingGroup ? "Update Tax Group" : "Tax Group Information"}</h3>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <label className="text-xs font-medium text-slate-600">Tax Group Code <span className="text-red-500">*</span></label>
+                  <input
+                    name="taxGroupCode"
+                    value={groupForm.taxGroupCode}
+                    onChange={updateGroupField}
+                    placeholder="Enter Tax Group Code"
+                    className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-50"
+                    required
+                  />
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <label className="text-xs font-medium text-slate-600">Valid From <span className="text-red-500">*</span></label>
+                  <input
+                    type="date"
+                    name="validFrom"
+                    value={groupForm.validFrom}
+                    onChange={updateGroupField}
+                    className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400"
+                    required
+                  />
+                </div>
+
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <label className="text-xs font-medium text-slate-600">Valid To <span className="text-red-500">*</span></label>
+                  <input
+                    type="date"
+                    name="validTo"
+                    value={groupForm.validTo}
+                    min={groupForm.validFrom || undefined}
+                    onChange={updateGroupField}
+                    className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 [&>h3]:text-sm [&>h3]:font-semibold [&>h3]:text-slate-800">
+                  <h3>Tax Head Details</h3>
+                  <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-700 hover:bg-blue-100" onClick={addGroupRow}>
+                    <Plus size={15} /> Add Row
+                  </button>
+                </div>
+
+                <div className="w-full overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="w-full min-w-[560px] border-collapse text-left text-xs [&_th]:sticky [&_th]:top-0 [&_th]:bg-slate-100 [&_th]:px-3 [&_th]:py-3 [&_th]:font-semibold [&_th]:text-slate-600 [&_td]:border-t [&_td]:border-slate-100 [&_td]:px-3 [&_td]:py-2 [&_input]:h-9 [&_input]:w-full [&_input]:rounded-md [&_input]:border [&_input]:border-slate-200 [&_input]:px-2 [&_input]:outline-none [&_input:focus]:border-blue-400 [&_select]:h-9 [&_select]:w-full [&_select]:rounded-md [&_select]:border [&_select]:border-slate-200 [&_select]:bg-white [&_select]:px-2 [&_select]:outline-none [&_select:focus]:border-blue-400">
+                    <thead>
+                      <tr>
+                        <th className="text-left">Tax Head</th>
+                        <th className="text-left">Tax Percentage (%)</th>
+                        <th className="text-center">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {groupForm.rows.map((row, index) => (
+                        <tr key={index}>
+                          <td>
+                            <select
+                              value={row.taxHead}
+                              onChange={(e) =>
+                                updateGroupRow(index, "taxHead", e.target.value)
+                              }
+                            >
+                              <option value="">Select Tax Head</option>
+                              {taxHeads.map((head) => (
+                                <option key={head.id} value={head.taxHeadName}>
+                                  {head.taxHeadName}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td>
+                            <input
+                              type="number"
+                              min="0"
+                              max="100"
+                              step="0.01"
+                              value={row.percentage}
+                              placeholder="0.00"
+                              onChange={(e) =>
+                                updateGroupRow(index, "percentage", e.target.value)
+                              }
+                            />
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="flex h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:bg-red-50 hover:text-red-600"
+                              onClick={() => removeGroupRow(index)}
+                              title="Remove row"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+                <button type="button" className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-600 transition hover:bg-slate-100" onClick={clearGroup}>
+                  Clear
+                </button>
+                <button type="submit" className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white transition hover:bg-blue-700">
+                  <Save size={15} /> {editingGroup ? "Update Tax Group" : "Save Tax Group"}
+                </button>
+              </div>
+
+              {groupMessage && <p className="mt-3 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700">{groupMessage}</p>}
+              <p className="text-xs text-slate-400">* Mandatory fields</p>
+            </form>
+
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm 2xl:sticky 2xl:top-20">
+              <div className="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3 text-blue-700 [&>h3]:flex-1 [&>h3]:text-sm [&>h3]:font-semibold [&>h3]:text-slate-800 [&>span]:rounded-full [&>span]:bg-blue-100 [&>span]:px-2.5 [&>span]:py-1 [&>span]:text-xs [&>span]:font-semibold [&>span]:text-blue-700">
+                <FolderTree size={19} />
+                <h3>Saved Tax Groups</h3>
+                <span>{taxGroups.length}</span>
+              </div>
+
+              <div className="max-h-[520px] space-y-1 overflow-y-auto p-3">
+                {taxGroups.map((group) => (
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 px-3 py-3 text-sm hover:border-blue-100 hover:bg-blue-50/50 [&_strong]:block [&_strong]:font-semibold [&_strong]:text-slate-700 [&_small]:mt-1 [&_small]:block [&_small]:text-[11px] [&_small]:text-slate-400 [&>div:last-child]:flex [&>div:last-child]:gap-1 [&_button]:flex [&_button]:h-8 [&_button]:w-8 [&_button]:items-center [&_button]:justify-center [&_button]:rounded-md [&_button]:text-slate-400 [&_button:hover]:bg-blue-100 [&_button:hover]:text-blue-700" key={group.id}>
+                    <div>
+                      <strong>{group.taxGroupCode}</strong>
+                      <small>
+                        {group.validFrom} to {group.validTo}
+                      </small>
+                    </div>
+                    <div>
+                      <button type="button" onClick={() => editGroup(group)} title="Edit">
+                        <Edit size={15} />
+                      </button>
+                      <button type="button" onClick={() => deleteGroup(group.id)} title="Delete">
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+
+                {taxGroups.length === 0 && (
+                  <p className="px-3 py-8 text-center text-xs text-slate-400">No Tax Groups saved yet.</p>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+
+      {/* ROLE CREATION */}
+      {selectedItem.name === "Role Creation" && (
+        <div className="w-full space-y-4 pb-6">
+          <div className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-slate-50 py-3">
+            <div>
+              <h2 className="text-lg font-bold text-slate-800">Role Creation</h2>
+              <p className="mt-1 text-xs text-slate-500">Create roles and assign menu permissions</p>
+            </div>
+          </div>
+
+          <form className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" onSubmit={handleRoleSave}>
+            <div className="mb-6 grid grid-cols-1 items-end gap-3 sm:grid-cols-2">
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <label className="text-xs font-medium text-slate-600">Role Name <span className="text-red-500">*</span></label>
+
+                <select
+                  value={selectedRole}
+                  onChange={(e) => loadRole(e.target.value)}
+                  className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs outline-none focus:border-blue-400"
+                >
+                  {roleNames.map((role) => (
+                    <option key={role} value={role}>
+                      {role}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {selectedRole === "New Role" && (
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <label className="text-xs font-medium text-slate-600">Enter New Role Name <span className="text-red-500">*</span></label>
+                  <input
+                    value={newRoleName}
+                    onChange={(e) => setNewRoleName(e.target.value)}
+                    placeholder="Enter new role name"
+                    className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs outline-none focus:border-blue-400"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-slate-800 [&_p]:mt-1 [&_p]:text-xs [&_p]:text-slate-500 [&>span]:rounded-full [&>span]:bg-blue-50 [&>span]:px-3 [&>span]:py-1.5 [&>span]:text-xs [&>span]:font-semibold [&>span]:text-blue-700">
+              <div>
+                <h3>Menu Permissions</h3>
+                <p>Select permissions for each menu description</p>
+              </div>
+              <span>{ROLE_MENU_ITEMS.length} Menus</span>
+            </div>
+
+            <div className="max-h-[560px] w-full overflow-auto rounded-lg border border-slate-200">
+              <table className="w-full min-w-[520px] border-collapse text-xs [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_th]:bg-slate-100 [&_th]:px-3 [&_th]:py-3 [&_th]:text-center [&_th]:font-semibold [&_th]:text-slate-600 [&_th:first-child]:w-[65%] [&_th:first-child]:text-left [&_td]:border-t [&_td]:border-slate-100 [&_td]:px-3 [&_td]:py-2 [&_td]:text-center [&_td:first-child]:text-left [&_td]:text-slate-600 [&_tbody_tr:hover]:bg-blue-50/50 [&_input]:h-4 [&_input]:w-4 [&_input]:accent-blue-600">
+                <thead>
+                  <tr>
+                    <th>Menu Description <span className="text-red-500">*</span></th>
+                    <th>Add</th>
+                    <th>Edit</th>
+                    <th>Search</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {rolePermissions.map((item, index) => (
+                    <tr key={item.id}>
+                      <td className="whitespace-nowrap">{item.menu}</td>
+
+                      {["add", "edit", "search"].map((field) => (
+                        <td key={field}>
+                          <input
+                            type="checkbox"
+                            checked={!!item[field]}
+                            onChange={(e) =>
+                              handleRolePermission(
+                                index,
+                                field,
+                                e.target.checked
+                              )
+                            }
+                          />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs text-slate-400">
+                * Mandatory field
+              </span>
+
+              <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+                <button
+                  type="button"
+                  className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+                  onClick={resetRolePermissions}
+                >
+                  Reset
+                </button>
+
+                <button type="submit" className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-xs font-semibold text-white transition hover:bg-blue-700">
+                  <Save size={15} />
+                  Save Role
+                </button>
+              </div>
+            </div>
+
+            {roleMessage && (
+              <p className="mt-3 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-700">{roleMessage}</p>
+            )}
+          </form>
+        </div>
+      )}
+
+      {/* OTHER SETUP MODULES */}
+      {!["Company Details", "Tax Head Creation", "Tax Head Group","Role Creation"].includes(
+        selectedItem.name
+      ) && (
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="border-b border-slate-100 pb-3 text-lg font-semibold text-slate-800">
+            <h2>{selectedItem.name}</h2>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
