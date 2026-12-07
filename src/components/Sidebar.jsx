@@ -55,7 +55,6 @@ export const setupItems = [
   { name: "Customer Services", icon: Users },
   { name: "Change Password", icon: Lock },
   { name: "Master Maintenance", icon: Database },
-  { name: "User Master", icon: Users },
 ];
 
 // =========================================
