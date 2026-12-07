@@ -23,6 +23,35 @@ import SetUp from "./pages/SetUp";
 import Masters from "./pages/Masters";
 
 // =========================================
+// DEFAULT LOGIN CREDENTIALS
+// =========================================
+
+const DEFAULT_LOGIN_CREDENTIALS = {
+  userId: "admin",
+  userName: "Administrator",
+  password: "admin123",
+};
+
+function getLoginCredentials() {
+  const saved = localStorage.getItem("elograil_login_credentials");
+
+  if (saved) {
+    try {
+      return JSON.parse(saved);
+    } catch {
+      localStorage.removeItem("elograil_login_credentials");
+    }
+  }
+
+  localStorage.setItem(
+    "elograil_login_credentials",
+    JSON.stringify(DEFAULT_LOGIN_CREDENTIALS)
+  );
+
+  return DEFAULT_LOGIN_CREDENTIALS;
+}
+
+// =========================================
 // LOGIN PAGE
 // =========================================
 
@@ -35,8 +64,17 @@ function LoginPage({ onLogin }) {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (userId.trim() === "admin" && password === "admin123") {
-      onLogin();
+    const credentials = getLoginCredentials();
+
+    if (
+      userId.trim().toLowerCase() ===
+        credentials.userId.trim().toLowerCase() &&
+      password === credentials.password
+    ) {
+      onLogin({
+        userId: credentials.userId,
+        userName: credentials.userName,
+      });
     } else {
       setError("Invalid User ID or Password");
     }
@@ -70,6 +108,7 @@ function LoginPage({ onLogin }) {
 
         <form onSubmit={handleSubmit} className="mt-7 space-y-5">
 
+          {/* USER ID */}
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">
               User ID
@@ -92,6 +131,7 @@ function LoginPage({ onLogin }) {
             </div>
           </div>
 
+          {/* PASSWORD */}
           <div>
             <label className="mb-2 block text-sm font-medium text-slate-700">
               Password
@@ -123,12 +163,14 @@ function LoginPage({ onLogin }) {
             </div>
           </div>
 
+          {/* ERROR */}
           {error && (
             <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
               {error}
             </div>
           )}
 
+          {/* LOGIN BUTTON */}
           <button
             type="submit"
             className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 text-sm font-semibold text-white shadow-md shadow-blue-100 transition hover:bg-blue-700 active:scale-[0.99]"
@@ -163,7 +205,7 @@ function LoginPage({ onLogin }) {
 // APPLICATION LAYOUT
 // =========================================
 
-function AppLayout({ onLogout }) {
+function AppLayout({ onLogout, currentUser }) {
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-slate-50">
 
@@ -196,15 +238,15 @@ function AppLayout({ onLogout }) {
 
           <div className="hidden items-center gap-2 sm:flex">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
-              A
+              {(currentUser?.userName || "A").charAt(0).toUpperCase()}
             </div>
 
             <div className="hidden leading-tight md:block">
               <strong className="block text-xs font-semibold text-slate-700">
-                Administrator
+                {currentUser?.userName || "Administrator"}
               </strong>
               <span className="text-[10px] text-slate-500">
-                System User
+                {currentUser?.userId || "admin"}
               </span>
             </div>
           </div>
@@ -257,18 +299,41 @@ function AppContent() {
     () => localStorage.getItem("elograil_logged_in") === "true"
   );
 
-  const handleLogin = () => {
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem("elograil_auth_user") || "null"
+      );
+    } catch {
+      return null;
+    }
+  });
+
+  const handleLogin = (user) => {
     localStorage.setItem("elograil_logged_in", "true");
+
+    localStorage.setItem(
+      "elograil_auth_user",
+      JSON.stringify(user)
+    );
+
+    setCurrentUser(user);
     setIsLoggedIn(true);
   };
 
   const handleLogout = () => {
     localStorage.removeItem("elograil_logged_in");
+    localStorage.removeItem("elograil_auth_user");
+
+    setCurrentUser(null);
     setIsLoggedIn(false);
   };
 
   return isLoggedIn ? (
-    <AppLayout onLogout={handleLogout} />
+    <AppLayout
+      onLogout={handleLogout}
+      currentUser={currentUser}
+    />
   ) : (
     <LoginPage onLogin={handleLogin} />
   );

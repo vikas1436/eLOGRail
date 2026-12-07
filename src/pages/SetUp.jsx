@@ -558,6 +558,134 @@ function readStorage(key, fallback) {
   }
 }
 
+
+//TERMINAL_MAPPING_OPTIONS
+
+const TERMINAL_MAPPING_OPTIONS = [
+  "ARIK-ARSHIYARAILINFRASTRUCTURELIMITED",
+  "BVL-Bikkavolu",
+  "C-Kidderpore Docks",
+  "CTCS-CONCOR TERMINAL AT SHALIMAR (KGP DIV)",
+  "CTKR-CONCOR Terminal KOPT Coal Dock Road",
+  "CWCJ-M/s. DP World Multimodal Logistics Pvt.Ltd-Jakhwad",
+  "CWCN-LONI",
+  "DDL-ICDDhandari Kalan",
+  "DEL-DELHI",
+  "DGFJ-BDRCL's Dahej",
+  "DGRN-DFCCIL Gati Shakti Multi-Modal Cargo Terminal at N",
+  "DKN-DEVANGONTHI",
+  "DOZ-Daurai",
+  "DRTA-DRONAGIRI Rail Terminal",
+  "GDGH-GATEWAY RAIL FREIGHT Ltd PFT(B/F)",
+  "GME-Gumandev",
+  "GTIL-GTIL",
+  "HCGH-M/S Hasti petro chemical & Shipping Pvt Ltd",
+  "HDCG-HALDIA DOCK COMP. GENL",
+  "HO-HEADOFFICE",
+  "HPGH-M/S HASTI PETRO CHEMICAL & SHIPPING LTD GATI SHAKTI",
+  "HTPP-Hind terminals Pvt. Ltd",
+  "IBBM-M/S Boxtrans Logistic Service Pvt. Ltd",
+  "ICDD-Inland Container Depot,Dadri",
+  "ICOD-Inland Container Depot Okhla",
+  "ICPH-Inland Container Depot /PHILLAUR",
+  "IDBR-ICD BIRGANJ",
+  "IGCS-CONCOR siding at Irugur",
+  "ISNL-Innovative B2B Logistics Solutions Ltd.",
+  "JBPI-M/s JM Baxi Ports & Logistics Pvt.Ltd.",
+  "JNPT-J NEHRU PORT TRUST",
+  "JSLK-JINDAL STEEL AND POWER LIMITED",
+  "KIIP-Kribhco infrastructure limited PALI",
+  "KPCA-KAMARAJAR PORT LTD CONTAINER TERMINAL PRIVATE LTD",
+  "KRCA-KARACHIYA YARD",
+  "MATP-Associated Container Terminals Limited",
+  "MBV-MIRZAPUR",
+  "MDCC-MUNDRA PORTCONTAINER TERMINAL",
+  "MHPL-M/s Hasti petro chemical & shipping ltd at sanand",
+  "MJOG-Jubiliant LIFE SCIENCES LTD.SDG.",
+  "MKIG-M/S KRIBHCO INFRASTRUCTURE LTD SIDING",
+  "MKPP-MKPP",
+  "MTDM-Mettur Dam",
+  "MUAT-Private Siding of M/s Utkal Alumina International",
+  "MVAA-Private Siding of M/s Vedanta Limited",
+  "MVI-Morbi",
+  "NCLW-M/s. NAVKAR Corporation Ltd.",
+  "NGT-Nagappattinam JN.",
+  "NLOD-NALCO SIDING DAMANJODI",
+  "NSG-NSIGT",
+  "NSH-NHAVASEVA",
+  "NSICT-NSICT",
+  "PDLL-ADANI",
+  "PDPL-CHUNGHE KALAN",
+  "PIDN-M/s Pegasus Inland Container Depot Pvt. Ltd. GCT",
+  "PLPC-M/S Pristine Mega Logistics Park Pvt. Ltd. (PFT)",
+  "PMKM-M/s Kribhco Infrastructure Ltd PFT",
+  "PPSP-PIPAVAV PORT",
+  "SMBX-Samba railway station (SMBX) Jammu",
+  "TICD-Inland Container Depot Tuglakabad",
+  "USA-SAN FRANCISCO",
+  "VDI-VELDURTI",
+  "VEN-VERNA",
+  "VZM-Vizianagaram Jn",
+  "VZP-Visakhapatnam Port",
+];
+
+const TERMINAL_LOCATION_OPTIONS = [
+  "ACTL-ACTL",
+  "MBV-MIRZAPUR",
+];
+
+const createEmptyTerminalMapping = () => ({
+  terminal: "",
+  locations: [],
+});
+
+
+//CUSTOMER_SERVICE
+const CUSTOMER_SERVICE_NAMES = [
+  "ACCESS CHARGES - EMPTY",
+  "Additional Rail Freight",
+  "BSS Charges",
+  "CONSIGNMENT FEES FOR METI JAPAN",
+  "Cargo handling services",
+  "Consultancy Services",
+  "Container repair and Maintenance",
+  "Custom clearance charges",
+  "FUMIGATION CHARGES",
+  "Handling Charges",
+  "LIFT OFF/ON CHARGES (EMPTY)",
+  "Management and Business Consultancy Services",
+  "PORT CONGESTION SURCHARGE",
+  "Port Handling Charges",
+  "Rail Freight",
+  "Rail Freight (Non Taxable)",
+  "Rail Freight Empty 5%",
+  "RailFreight",
+  "Rake Rent Charges",
+  "SLOT CHARGES",
+  "TERMINAL ACCESS CHARGES",
+  "TERMINAL HANDLING CHARGES",
+  "TERMINAL HANDLING CHARGES - EMPTY",
+  "TERMINAL SERVICE CHARGES - EMPTY",
+  "TERMINAL SERVICE CHARGES - LOADED",
+  "TRAVELLING CHARGES JAPAN",
+  "TXR CHARGES",
+  "Terminal Service Charges",
+  "Transportation Charges",
+  "Transportation Charges (Reimbursement Charges)",
+];
+
+const createEmptyCustomerService = () => ({
+  serviceCode: "EM-1",
+  serviceName: "ACCESS CHARGES - EMPTY",
+  taxGroup: "Service_Tax_Custom Clearance",
+  applicableTax: "100",
+  accountsMapCode: "10003",
+  uom: "CONTAINER",
+  interstateServiceName: "",
+  intrastateServiceName: "",
+});
+
+
 export default function SetUp() {
   const { slug } = useParams();
 
@@ -1632,6 +1760,467 @@ const deleteServiceMode = (serviceModeId) => {
   setServiceModeMessage("Service Mode deleted successfully.");
 };
 
+{/* SERVICE GROUP */}
+
+const SERVICE_GROUP_OPTIONS = [
+  "ACCESS CHARGES - EMPTY",
+  "Additional Rail Freight",
+  "BSS Charges",
+  "CONSIGNMENT FEES FOR METI JAPAN",
+  "Cargo handling services",
+  "Consultancy Services",
+  "Container repair and Maintenance",
+  "Custom clearance charges",
+  "FUMIGATION CHARGES",
+  "Handling Charges",
+  "LIFT OFF/ON CHARGES (EMPTY)",
+  "Management and Business Consultancy Services",
+  "PORT CONGESTION SURCHARGE",
+  "Port Handling Charges",
+  "Rail Freight",
+  "Rail Freight (Non Taxable)",
+  "Rail Freight Empty 5%",
+  "RailFreight",
+  "Rake Rent Charges",
+  "SLOT CHARGES",
+  "TERMINAL ACCESS CHARGES",
+  "TERMINAL HANDLING CHARGES",
+  "TERMINAL HANDLING CHARGES - EMPTY",
+  "TERMINAL SERVICE CHARGES - EMPTY",
+  "TERMINAL SERVICE CHARGES - LOADED",
+  "TRAVELLING CHARGES JAPAN",
+  "TXR CHARGES",
+  "Terminal Service Charges",
+  "Transportation Charges",
+  "Transportation Charges (Reimbursement Charges)",
+];
+
+const createEmptyServiceGroup = () => ({
+  serviceGroupName: "",
+  services: [],
+});
+
+const [serviceGroupForm, setServiceGroupForm] = useState(
+  createEmptyServiceGroup()
+);
+
+const [serviceGroupRecords, setServiceGroupRecords] = useState(() =>
+  readStorage("elograil_service_groups", [])
+);
+
+const [editingServiceGroupId, setEditingServiceGroupId] = useState(null);
+const [serviceGroupMessage, setServiceGroupMessage] = useState("");
+
+const updateServiceGroupName = (value) => {
+  setServiceGroupForm((prev) => ({
+    ...prev,
+    serviceGroupName: value,
+  }));
+};
+
+const toggleGroupService = (service) => {
+  setServiceGroupForm((prev) => ({
+    ...prev,
+    services: prev.services.includes(service)
+      ? prev.services.filter((item) => item !== service)
+      : [...prev.services, service],
+  }));
+};
+
+const resetServiceGroupForm = () => {
+  setServiceGroupForm(createEmptyServiceGroup());
+  setEditingServiceGroupId(null);
+  setServiceGroupMessage("");
+};
+
+const saveServiceGroup = () => {
+  if (!serviceGroupForm.serviceGroupName.trim()) {
+    setServiceGroupMessage("Please enter Service Group Name.");
+    return;
+  }
+
+  if (serviceGroupForm.services.length === 0) {
+    setServiceGroupMessage("Please select at least one Service.");
+    return;
+  }
+
+  const duplicate = serviceGroupRecords.some(
+    (item) =>
+      item.serviceGroupName.toLowerCase() ===
+        serviceGroupForm.serviceGroupName.trim().toLowerCase() &&
+      item.id !== editingServiceGroupId
+  );
+
+  if (duplicate) {
+    setServiceGroupMessage("Service Group Name already exists.");
+    return;
+  }
+
+  let updatedRecords;
+
+  if (editingServiceGroupId !== null) {
+    updatedRecords = serviceGroupRecords.map((item) =>
+      item.id === editingServiceGroupId
+        ? { ...serviceGroupForm, id: editingServiceGroupId }
+        : item
+    );
+  } else {
+    const newRecord = {
+      ...serviceGroupForm,
+      id: `SG${Date.now()}`,
+    };
+
+    updatedRecords = [...serviceGroupRecords, newRecord];
+  }
+
+  setServiceGroupRecords(updatedRecords);
+
+  localStorage.setItem(
+    "elograil_service_groups",
+    JSON.stringify(updatedRecords)
+  );
+
+  setServiceGroupMessage("Service Group saved successfully.");
+  resetServiceGroupForm();
+};
+
+const editServiceGroup = (record) => {
+  setServiceGroupForm({
+    serviceGroupName: record.serviceGroupName,
+    services: [...record.services],
+  });
+
+  setEditingServiceGroupId(record.id);
+  setServiceGroupMessage("");
+};
+
+const deleteServiceGroup = (id) => {
+  if (!window.confirm("Are you sure you want to delete this Service Group?")) {
+    return;
+  }
+
+  const updatedRecords = serviceGroupRecords.filter(
+    (item) => item.id !== id
+  );
+
+  setServiceGroupRecords(updatedRecords);
+
+  localStorage.setItem(
+    "elograil_service_groups",
+    JSON.stringify(updatedRecords)
+  );
+
+  setServiceGroupMessage("Service Group deleted successfully.");
+};
+
+  // TERMINAL-LOCATION MAPPING
+  const [terminalMappingForm, setTerminalMappingForm] = useState(
+    createEmptyTerminalMapping()
+  );
+
+  const [terminalMappings, setTerminalMappings] = useState(() =>
+    readStorage("elograil_terminal_location_mappings", [])
+  );
+
+  const [editingTerminalMapping, setEditingTerminalMapping] = useState(null);
+  const [terminalMappingMessage, setTerminalMappingMessage] = useState("");
+
+  const updateTerminalMappingField = (field, value) => {
+    setTerminalMappingForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const toggleTerminalLocation = (location) => {
+    setTerminalMappingForm((prev) => ({
+      ...prev,
+      locations: prev.locations.includes(location)
+        ? prev.locations.filter((item) => item !== location)
+        : [...prev.locations, location],
+    }));
+  };
+
+  const resetTerminalMappingForm = () => {
+    setTerminalMappingForm(createEmptyTerminalMapping());
+    setEditingTerminalMapping(null);
+    setTerminalMappingMessage("");
+  };
+
+  const saveTerminalMapping = () => {
+    if (!terminalMappingForm.terminal) {
+      setTerminalMappingMessage("Please select a Terminal.");
+      return;
+    }
+
+    if (terminalMappingForm.locations.length === 0) {
+      setTerminalMappingMessage("Please select at least one Location.");
+      return;
+    }
+
+    let updatedMappings;
+
+    if (editingTerminalMapping) {
+      updatedMappings = terminalMappings.map((item) =>
+        item.id === editingTerminalMapping
+          ? { ...item, ...terminalMappingForm }
+          : item
+      );
+    } else {
+      const newMapping = {
+        id: `TLM${Date.now()}`,
+        ...terminalMappingForm,
+      };
+
+      updatedMappings = [...terminalMappings, newMapping];
+    }
+
+    setTerminalMappings(updatedMappings);
+    localStorage.setItem(
+      "elograil_terminal_location_mappings",
+      JSON.stringify(updatedMappings)
+    );
+
+    setTerminalMappingMessage("Terminal-Location Mapping saved successfully.");
+    resetTerminalMappingForm();
+  };
+
+  const editTerminalMapping = (mapping) => {
+    setTerminalMappingForm({
+      terminal: mapping.terminal,
+      locations: [...mapping.locations],
+    });
+
+    setEditingTerminalMapping(mapping.id);
+    setTerminalMappingMessage("");
+  };
+
+  const deleteTerminalMapping = (id) => {
+    if (!window.confirm("Are you sure you want to delete this mapping?")) {
+      return;
+    }
+
+    const updatedMappings = terminalMappings.filter(
+      (item) => item.id !== id
+    );
+
+    setTerminalMappings(updatedMappings);
+
+    localStorage.setItem(
+      "elograil_terminal_location_mappings",
+      JSON.stringify(updatedMappings)
+    );
+
+    if (editingTerminalMapping === id) {
+      resetTerminalMappingForm();
+    }
+  };
+
+
+    // CUSTOMER SERVICES
+  const [customerServiceForm, setCustomerServiceForm] = useState(
+    createEmptyCustomerService()
+  );
+
+  const [customerServices, setCustomerServices] = useState(() =>
+    readStorage("elograil_customer_services", [])
+  );
+
+  const [editingCustomerService, setEditingCustomerService] = useState(null);
+  const [customerServiceMessage, setCustomerServiceMessage] = useState("");
+
+  const updateCustomerServiceField = (field, value) => {
+    setCustomerServiceForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const resetCustomerServiceForm = () => {
+    setCustomerServiceForm(createEmptyCustomerService());
+    setEditingCustomerService(null);
+    setCustomerServiceMessage("");
+  };
+
+  const saveCustomerService = () => {
+    const {
+      serviceCode,
+      serviceName,
+      taxGroup,
+      applicableTax,
+      accountsMapCode,
+      uom,
+    } = customerServiceForm;
+
+    if (
+      !serviceCode.trim() ||
+      !serviceName ||
+      !taxGroup.trim() ||
+      !applicableTax.trim() ||
+      !accountsMapCode.trim() ||
+      !uom.trim()
+    ) {
+      setCustomerServiceMessage("Please fill all mandatory fields.");
+      return;
+    }
+
+    const duplicate = customerServices.some(
+      (item) =>
+        item.serviceCode.toLowerCase() === serviceCode.trim().toLowerCase() &&
+        item.id !== editingCustomerService
+    );
+
+    if (duplicate) {
+      setCustomerServiceMessage("This Service Code already exists.");
+      return;
+    }
+
+    let updatedServices;
+
+    if (editingCustomerService) {
+      updatedServices = customerServices.map((item) =>
+        item.id === editingCustomerService
+          ? { ...item, ...customerServiceForm }
+          : item
+      );
+    } else {
+      updatedServices = [
+        ...customerServices,
+        {
+          id: `CS${Date.now()}`,
+          ...customerServiceForm,
+        },
+      ];
+    }
+
+    setCustomerServices(updatedServices);
+
+    localStorage.setItem(
+      "elograil_customer_services",
+      JSON.stringify(updatedServices)
+    );
+
+    resetCustomerServiceForm();
+    setCustomerServiceMessage("Customer Service saved successfully.");
+  };
+
+  const editCustomerService = (service) => {
+    setCustomerServiceForm({
+      serviceCode: service.serviceCode || "",
+      serviceName: service.serviceName || "",
+      taxGroup: service.taxGroup || "",
+      applicableTax: service.applicableTax || "",
+      accountsMapCode: service.accountsMapCode || "",
+      uom: service.uom || "",
+      interstateServiceName: service.interstateServiceName || "",
+      intrastateServiceName: service.intrastateServiceName || "",
+    });
+
+    setEditingCustomerService(service.id);
+    setCustomerServiceMessage("");
+  };
+
+  const deleteCustomerService = (id) => {
+    if (!window.confirm("Are you sure you want to delete this Customer Service?")) {
+      return;
+    }
+
+    const updatedServices = customerServices.filter(
+      (item) => item.id !== id
+    );
+
+    setCustomerServices(updatedServices);
+
+    localStorage.setItem(
+      "elograil_customer_services",
+      JSON.stringify(updatedServices)
+    );
+
+    if (editingCustomerService === id) {
+      resetCustomerServiceForm();
+    }
+  };
+
+  // CHANGE PASSWORD
+const [passwordForm, setPasswordForm] = useState({
+  oldPassword: "",
+  newPassword: "",
+  confirmPassword: "",
+});
+
+const [passwordMessage, setPasswordMessage] = useState("");
+
+const currentAuthUser = JSON.parse(
+  localStorage.getItem("elograil_auth_user") || "null"
+);
+
+const updatePasswordField = (field, value) => {
+  setPasswordForm((prev) => ({
+    ...prev,
+    [field]: value,
+  }));
+};
+
+const resetPasswordForm = () => {
+  setPasswordForm({
+    oldPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+
+  setPasswordMessage("");
+};
+
+const handleChangePassword = (e) => {
+  e.preventDefault();
+
+  const savedCredentials = JSON.parse(
+    localStorage.getItem("elograil_login_credentials") || "null"
+  );
+
+  if (!savedCredentials || !currentAuthUser) {
+    setPasswordMessage("User session not found. Please login again.");
+    return;
+  }
+
+  if (passwordForm.oldPassword !== savedCredentials.password) {
+    setPasswordMessage("Old password is incorrect.");
+    return;
+  }
+
+  if (!passwordForm.newPassword.trim()) {
+    setPasswordMessage("Please enter a new password.");
+    return;
+  }
+
+  if (passwordForm.newPassword.length < 6) {
+    setPasswordMessage("New password must be at least 6 characters.");
+    return;
+  }
+
+  if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+    setPasswordMessage("New Password and Confirm Password do not match.");
+    return;
+  }
+
+  if (passwordForm.oldPassword === passwordForm.newPassword) {
+    setPasswordMessage("New password must be different from old password.");
+    return;
+  }
+
+  const updatedCredentials = {
+    ...savedCredentials,
+    password: passwordForm.newPassword,
+  };
+
+  localStorage.setItem(
+    "elograil_login_credentials",
+    JSON.stringify(updatedCredentials)
+  );
+
+  resetPasswordForm();
+  setPasswordMessage("Password changed successfully!");
+};
 
   if (!selectedItem) return null;
 
@@ -3179,6 +3768,790 @@ const deleteServiceMode = (serviceModeId) => {
 
 
 
+{/* SERVICE GROUP */}
+{selectedItem?.name === "Service Group" && (
+  <div className="mx-auto max-w-5xl space-y-5">
+
+    {/* FORM */}
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+
+      <div className="mb-5 border-b border-slate-100 pb-4">
+        <h2 className="text-lg font-bold text-slate-800">
+          Service Group
+        </h2>
+        <p className="mt-1 text-sm text-slate-500">
+          Create and manage service groups
+        </p>
+      </div>
+
+      <div className="space-y-4">
+
+        <div>
+          <label className="mb-1 block text-sm font-medium text-slate-700">
+            Service Group Name <span className="text-red-500">*</span>
+          </label>
+
+          <input
+            type="text"
+            value={serviceGroupForm.serviceGroupName}
+            onChange={(e) => updateServiceGroupName(e.target.value)}
+            placeholder="Enter Service Group Name"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500"
+          />
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            Service <span className="text-red-500">*</span>
+            <span className="ml-2 text-xs font-normal text-slate-500">
+              ({serviceGroupForm.services.length} selected)
+            </span>
+          </label>
+
+          <div className="grid max-h-80 grid-cols-1 gap-2 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
+
+            {SERVICE_GROUP_OPTIONS.map((service) => (
+              <label
+                key={service}
+                className={`flex cursor-pointer items-start gap-2 rounded-md border p-2 text-sm transition ${
+                  serviceGroupForm.services.includes(service)
+                    ? "border-blue-300 bg-blue-50 text-blue-700"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-blue-300"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={serviceGroupForm.services.includes(service)}
+                  onChange={() => toggleGroupService(service)}
+                  className="mt-0.5 accent-blue-600"
+                />
+
+                <span>{service}</span>
+              </label>
+            ))}
+
+          </div>
+        </div>
+
+      </div>
+
+      {serviceGroupMessage && (
+        <p className="mt-4 text-sm font-medium text-blue-600">
+          {serviceGroupMessage}
+        </p>
+      )}
+
+      <div className="mt-5 flex justify-end gap-3 border-t border-slate-100 pt-4">
+
+        <button
+          type="button"
+          onClick={resetServiceGroupForm}
+          className="rounded-lg border border-slate-300 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        >
+          Reset
+        </button>
+
+        <button
+          type="button"
+          onClick={saveServiceGroup}
+          className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          {editingServiceGroupId ? "Update" : "Save"}
+        </button>
+
+      </div>
+
+      <p className="mt-4 text-xs text-slate-500">
+        * Mandatory field
+      </p>
+    </div>
+
+    {/* SAVED SERVICE GROUPS */}
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+
+      <div className="border-b border-slate-100 px-5 py-4">
+        <h3 className="font-semibold text-slate-800">
+          Existing Service Groups
+        </h3>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+
+          <thead className="bg-slate-50 text-slate-600">
+            <tr>
+              <th className="px-4 py-3">Service Group Name</th>
+              <th className="px-4 py-3">Services</th>
+              <th className="px-4 py-3">Action</th>
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-slate-100">
+
+            {serviceGroupRecords.length === 0 ? (
+              <tr>
+                <td
+                  colSpan="3"
+                  className="px-4 py-8 text-center text-slate-400"
+                >
+                  No Service Groups found
+                </td>
+              </tr>
+            ) : (
+              serviceGroupRecords.map((record) => (
+                <tr key={record.id}>
+                  <td className="px-4 py-3 font-medium text-slate-800">
+                    {record.serviceGroupName}
+                  </td>
+
+                  <td className="px-4 py-3">
+                    <div className="flex max-w-md flex-wrap gap-1">
+                      {record.services.map((service) => (
+                        <span
+                          key={service}
+                          className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-600"
+                        >
+                          {service}
+                        </span>
+                      ))}
+                    </div>
+                  </td>
+
+                  <td className="px-4 py-3">
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        onClick={() => editServiceGroup(record)}
+                        className="font-medium text-blue-600 hover:underline"
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => deleteServiceGroup(record.id)}
+                        className="font-medium text-red-600 hover:underline"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+)}
+
+      {/* Terminal Location Mapping */}
+{selectedItem?.name === "Terminal Location Mapping" && (
+  <div className="space-y-5">
+
+    {/* PAGE HEADER */}
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 className="text-xl font-bold text-slate-800">
+          Terminal-Location Mapping
+        </h2>
+        <p className="mt-1 text-sm text-slate-500">
+          Map terminals with their respective locations
+        </p>
+      </div>
+
+      <span className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700">
+        Terminal Mapping
+      </span>
+    </div>
+
+    {/* FORM */}
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-5 border-b border-slate-100 pb-3">
+        <h3 className="font-semibold text-slate-800">
+          Mapping Information
+        </h3>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+
+        {/* TERMINAL */}
+        <div>
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            Terminal <span className="text-red-500">*</span>
+          </label>
+
+          <select
+            value={terminalMappingForm.terminal}
+            onChange={(e) =>
+              updateTerminalMappingField("terminal", e.target.value)
+            }
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-blue-500"
+          >
+            <option value="">---- Select Terminal ----</option>
+
+            {TERMINAL_MAPPING_OPTIONS.map((terminal) => (
+              <option key={terminal} value={terminal}>
+                {terminal}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* SELECTED LOCATION COUNT */}
+        <div>
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            Selected Locations
+          </label>
+
+          <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700">
+            {terminalMappingForm.locations.length} Location(s) Selected
+          </div>
+        </div>
+
+      </div>
+
+      {/* LOCATION CHECKBOXES */}
+      <div className="mt-6">
+        <label className="mb-3 block text-sm font-semibold text-slate-700">
+          Location <span className="text-red-500">*</span>
+        </label>
+
+        <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
+
+          {TERMINAL_LOCATION_OPTIONS.map((location) => (
+            <label
+              key={location}
+              className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 transition hover:border-blue-300 hover:bg-blue-50"
+            >
+              <input
+                type="checkbox"
+                checked={terminalMappingForm.locations.includes(location)}
+                onChange={() => toggleTerminalLocation(location)}
+                className="h-4 w-4 accent-blue-600"
+              />
+
+              <span className="font-medium">{location}</span>
+            </label>
+          ))}
+
+        </div>
+      </div>
+
+      {/* MESSAGE */}
+      {terminalMappingMessage && (
+        <p className="mt-4 text-sm font-medium text-blue-600">
+          {terminalMappingMessage}
+        </p>
+      )}
+
+      {/* BUTTONS */}
+      <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
+        <button
+          type="button"
+          onClick={saveTerminalMapping}
+          className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          {editingTerminalMapping ? "Update Mapping" : "Save Mapping"}
+        </button>
+
+        <button
+          type="button"
+          onClick={resetTerminalMappingForm}
+          className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+
+    {/* EXISTING MAPPINGS */}
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="border-b border-slate-100 px-5 py-4">
+        <h3 className="font-semibold text-slate-800">
+          Existing Terminal-Location Mappings
+        </h3>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-slate-50 text-xs uppercase text-slate-600">
+            <tr>
+              <th className="px-4 py-3">Terminal</th>
+              <th className="px-4 py-3">Location</th>
+              <th className="px-4 py-3">Action</th>
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-slate-100">
+            {terminalMappings.length > 0 ? (
+              terminalMappings.map((mapping) => (
+                <tr key={mapping.id} className="hover:bg-slate-50">
+                  <td className="px-4 py-3 font-medium text-slate-700">
+                    {mapping.terminal}
+                  </td>
+
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap gap-2">
+                      {mapping.locations.map((location) => (
+                        <span
+                          key={location}
+                          className="rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700"
+                        >
+                          {location}
+                        </span>
+                      ))}
+                    </div>
+                  </td>
+
+                  <td className="px-4 py-3">
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => editTerminalMapping(mapping)}
+                        className="rounded-md bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-100"
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => deleteTerminalMapping(mapping.id)}
+                        className="rounded-md bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td
+                  colSpan="3"
+                  className="px-4 py-8 text-center text-slate-400"
+                >
+                  No Terminal-Location Mapping Found
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+)}
+
+
+{/* Customer Services */}
+{selectedItem?.name === "Customer Services" && (
+  <div className="space-y-5">
+
+    {/* HEADER */}
+    <div>
+      <h2 className="text-xl font-bold text-slate-800">
+        Customer Services
+      </h2>
+      <p className="mt-1 text-sm text-slate-500">
+        Create and manage customer service details
+      </p>
+    </div>
+
+    {/* FORM */}
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+
+      <h3 className="mb-5 border-b border-slate-100 pb-3 font-semibold text-slate-800">
+        Service Information
+      </h3>
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+
+        {/* SERVICE CODE */}
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-slate-700">
+            Service Code <span className="text-red-500">*</span>
+          </label>
+          <input
+            value={customerServiceForm.serviceCode}
+            onChange={(e) =>
+              updateCustomerServiceField("serviceCode", e.target.value)
+            }
+            placeholder="Enter Service Code"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+          />
+        </div>
+
+        {/* SERVICE NAME */}
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-slate-700">
+            Service Name <span className="text-red-500">*</span>
+          </label>
+          <select
+            value={customerServiceForm.serviceName}
+            onChange={(e) =>
+              updateCustomerServiceField("serviceName", e.target.value)
+            }
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"
+          >
+            <option value="">---- Select Service ----</option>
+            {CUSTOMER_SERVICE_NAMES.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* TAX GROUP */}
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-slate-700">
+            Tax Group <span className="text-red-500">*</span>
+          </label>
+          <input
+            value={customerServiceForm.taxGroup}
+            onChange={(e) =>
+              updateCustomerServiceField("taxGroup", e.target.value)
+            }
+            placeholder="Enter Tax Group"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+          />
+        </div>
+
+        {/* APPLICABLE TAX */}
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-slate-700">
+            Applicable % on Tax <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="number"
+            min="0"
+            max="100"
+            value={customerServiceForm.applicableTax}
+            onChange={(e) =>
+              updateCustomerServiceField("applicableTax", e.target.value)
+            }
+            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+          />
+        </div>
+
+        {/* ACCOUNTS MAP CODE */}
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-slate-700">
+            Accounts Map Code <span className="text-red-500">*</span>
+          </label>
+          <input
+            value={customerServiceForm.accountsMapCode}
+            onChange={(e) =>
+              updateCustomerServiceField("accountsMapCode", e.target.value)
+            }
+            placeholder="Enter Accounts Map Code"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+          />
+        </div>
+
+        {/* UOM */}
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-slate-700">
+            UOM <span className="text-red-500">*</span>
+          </label>
+          <input
+            value={customerServiceForm.uom}
+            onChange={(e) =>
+              updateCustomerServiceField("uom", e.target.value)
+            }
+            placeholder="Enter UOM"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+          />
+        </div>
+
+        {/* INTERSTATE SERVICE NAME */}
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-slate-700">
+            Interstate Service Name
+          </label>
+          <input
+            value={customerServiceForm.interstateServiceName}
+            onChange={(e) =>
+              updateCustomerServiceField(
+                "interstateServiceName",
+                e.target.value
+              )
+            }
+            placeholder="Enter Interstate Service Name"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+          />
+        </div>
+
+        {/* INTRASTATE SERVICE NAME */}
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-slate-700">
+            Intrastate Service Name
+          </label>
+          <input
+            value={customerServiceForm.intrastateServiceName}
+            onChange={(e) =>
+              updateCustomerServiceField(
+                "intrastateServiceName",
+                e.target.value
+              )
+            }
+            placeholder="Enter Intrastate Service Name"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+          />
+        </div>
+
+      </div>
+
+      {/* MESSAGE */}
+      {customerServiceMessage && (
+        <p className="mt-4 text-sm font-medium text-blue-600">
+          {customerServiceMessage}
+        </p>
+      )}
+
+      {/* BUTTONS */}
+      <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-100 pt-4">
+        <button
+          type="button"
+          onClick={saveCustomerService}
+          className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+        >
+          {editingCustomerService ? "Update Service" : "Save Service"}
+        </button>
+
+        <button
+          type="button"
+          onClick={resetCustomerServiceForm}
+          className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+
+    {/* EXISTING SERVICES */}
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+
+      <div className="border-b border-slate-100 px-5 py-4">
+        <h3 className="font-semibold text-slate-800">
+          Existing Customer Services
+        </h3>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="bg-slate-50 text-xs uppercase text-slate-600">
+            <tr>
+              <th className="px-4 py-3">Service Code</th>
+              <th className="px-4 py-3">Service Name</th>
+              <th className="px-4 py-3">Tax Group</th>
+              <th className="px-4 py-3">Applicable %</th>
+              <th className="px-4 py-3">Accounts Map Code</th>
+              <th className="px-4 py-3">UOM</th>
+              <th className="px-4 py-3">Action</th>
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-slate-100">
+            {customerServices.length > 0 ? (
+              customerServices.map((service) => (
+                <tr key={service.id} className="hover:bg-slate-50">
+                  <td className="px-4 py-3 font-medium">
+                    {service.serviceCode}
+                  </td>
+                  <td className="px-4 py-3">{service.serviceName}</td>
+                  <td className="px-4 py-3">{service.taxGroup}</td>
+                  <td className="px-4 py-3">{service.applicableTax}%</td>
+                  <td className="px-4 py-3">{service.accountsMapCode}</td>
+                  <td className="px-4 py-3">{service.uom}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => editCustomerService(service)}
+                        className="rounded-md bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-100"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteCustomerService(service.id)}
+                        className="rounded-md bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-100"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td
+                  colSpan="7"
+                  className="px-4 py-8 text-center text-slate-400"
+                >
+                  No Customer Services Found
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+)}
+
+{/* Change Password */}
+
+{selectedItem?.name === "Change Password" && (
+  <div className="space-y-5">
+
+    <div>
+      <h2 className="text-xl font-bold text-slate-800">
+        Change Password
+      </h2>
+      <p className="mt-1 text-sm text-slate-500">
+        Update your account password
+      </p>
+    </div>
+
+    <div className="max-w-3xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+
+      <form onSubmit={handleChangePassword}>
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+          {/* USER ID */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              User ID
+            </label>
+
+            <input
+              type="text"
+              value={currentAuthUser?.userId || ""}
+              readOnly
+              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600"
+            />
+          </div>
+
+          {/* USER NAME */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              User Name
+            </label>
+
+            <input
+              type="text"
+              value={currentAuthUser?.userName || ""}
+              readOnly
+              className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600"
+            />
+          </div>
+
+          {/* OLD PASSWORD */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              Old Password <span className="text-red-500">*</span>
+            </label>
+
+            <input
+              type="password"
+              required
+              value={passwordForm.oldPassword}
+              onChange={(e) =>
+                updatePasswordField("oldPassword", e.target.value)
+              }
+              placeholder="Enter old password"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500"
+            />
+          </div>
+
+          {/* NEW PASSWORD */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              New Password <span className="text-red-500">*</span>
+            </label>
+
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={passwordForm.newPassword}
+              onChange={(e) =>
+                updatePasswordField("newPassword", e.target.value)
+              }
+              placeholder="Enter new password"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500"
+            />
+          </div>
+
+          {/* CONFIRM PASSWORD */}
+          <div>
+            <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              Confirm Password <span className="text-red-500">*</span>
+            </label>
+
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={passwordForm.confirmPassword}
+              onChange={(e) =>
+                updatePasswordField("confirmPassword", e.target.value)
+              }
+              placeholder="Confirm new password"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-500"
+            />
+          </div>
+
+        </div>
+
+        {/* MESSAGE */}
+        {passwordMessage && (
+          <p className={`mt-4 text-sm font-medium ${
+            passwordMessage.includes("successfully")
+              ? "text-green-600"
+              : "text-red-600"
+          }`}>
+            {passwordMessage}
+          </p>
+        )}
+
+        {/* BUTTONS */}
+        <div className="mt-6 flex gap-3 border-t border-slate-100 pt-4">
+
+          <button
+            type="submit"
+            className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+          >
+            Update Password
+          </button>
+
+          <button
+            type="button"
+            onClick={resetPasswordForm}
+            className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Reset
+          </button>
+
+        </div>
+
+        <p className="mt-4 text-xs text-slate-400">
+          * Mandatory field
+        </p>
+
+      </form>
+    </div>
+  </div>
+)}
+
       {/* OTHER SETUP MODULES */}
       {!["Company Details", 
       "Tax Head Creation", 
@@ -3189,6 +4562,10 @@ const deleteServiceMode = (serviceModeId) => {
       "Rake Maintenance",
       "Vendor Services",
       "Service Mode",
+      "Service Group",
+      "Terminal Location Mapping",
+      "Customer Services",
+      "Change Password",
         ].includes(
         selectedItem.name
       ) && (
