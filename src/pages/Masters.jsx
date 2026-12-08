@@ -9,8 +9,20 @@ import RakeMaster from "./masters/RakeMaster";
 import BaseDepotMaster from "./masters/BaseDepotMaster";
 import TerminalMaster from "./masters/TerminalMaster";
 import CustomerMaster from "./masters/CustomerMaster";
-
-
+import VendorMaster from "./masters/VendorMaster";
+import WagonTypeMaster from "./masters/WagonTypeMaster";
+import RouteMaster from "./masters/RouteMaster";
+import BankMaster from "./masters/BankMaster";
+import CommodityMaster from "./masters/CommodityMaster";
+import HaulageCharges from "./masters/HaulageCharges";
+import DamageCodeMaster from "./masters/DamageCodeMaster";
+import BrakeVan from "./masters/BrakeVan";
+import RouteStationDetails from "./masters/RouteStationDetails";
+import ExemptedCommodity from "./masters/ExemptedCommodity";
+import InventoryManagement from "./masters/InventoryManagement";
+import ChangeRequest from "./masters/ChangeRequest";
+import CustomerDiscountMaster from "./masters/CustomerDiscountMaster";
+import StateMaster from "./masters/StateMaster";
 
 const MASTER_MODULES = {
   "Container Master": ContainerMaster,
@@ -19,6 +31,20 @@ const MASTER_MODULES = {
   "Base Depot Master": BaseDepotMaster,
   "Terminal Master": TerminalMaster,
   "Customer Master": CustomerMaster,
+  "Vendor Master": VendorMaster,
+  "Wagon Type Master": WagonTypeMaster,
+  "Route Master": RouteMaster,
+  "Bank Master": BankMaster,
+  "Commodity Master": CommodityMaster,
+  "Haulage Charges": HaulageCharges,
+  "Damage Code Master": DamageCodeMaster,
+  "Brake Van": BrakeVan,
+  "Route Station Details": RouteStationDetails,
+  "Exempted Commodity": ExemptedCommodity,
+  "Inventory Management": InventoryManagement,
+  "Change Request": ChangeRequest,
+  "Customer Discount Master": CustomerDiscountMaster,
+  "State Master": StateMaster,
 };
 
 export default function Masters() {

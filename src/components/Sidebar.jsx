@@ -81,7 +81,7 @@ export const masterItems = [
   { name: "Inventory Management", icon: Database },
   { name: "Change Request", icon: FileText },
   { name: "Customer Discount Master", icon: CreditCard },
-  { name: "State Code Master", icon: MapPin },
+  { name: "State Master", icon: MapPin },
 ];
 
 // =========================================
