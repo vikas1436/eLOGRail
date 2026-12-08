@@ -1,8 +1,17 @@
 
 import { useState } from "react";
-import { Save, RotateCcw } from "lucide-react";
+import { Save, RotateCcw, Search } from "lucide-react";
+
+import {
+  readStorage,
+  writeStorage,
+  generateId,
+} from "./masterUtils";
+
+const STORAGE_KEY = "elograil_wagon_master";
 
 const initialForm = {
+  id: "",
   wagonNumber: "",
   wagonType: "",
   rakeNumber: "",
@@ -143,15 +152,21 @@ const rakeNumbers = [
 ];
 
 export default function WagonMaster() {
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState({ ...initialForm });
+  const [searchValue, setSearchValue] = useState("");
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
 
   const inputClass =
-    "w-full h-8 rounded border border-slate-300 bg-white px-2.5 text-xs text-slate-700 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100";
+    "w-full h-8 rounded border border-slate-300 bg-white px-2.5 text-xs text-slate-700 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-100";
 
   const labelClass =
     "mb-1 block text-[11px] font-semibold text-slate-700";
 
+  const buttonClass =
+    "inline-flex h-8 items-center justify-center gap-1.5 rounded px-4 text-xs font-medium transition";
+
+  // INPUT CHANGE
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -159,48 +174,153 @@ export default function WagonMaster() {
       ...prev,
       [name]: value,
     }));
+
+    setMessage("");
   };
 
+  // SAVE / UPDATE
   const handleSave = (e) => {
     e.preventDefault();
 
-    const saved = JSON.parse(
-      localStorage.getItem("elograil_wagon_master") || "[]"
+    if (!form.wagonNumber.trim()) {
+      setMessageType("error");
+      setMessage("Please enter Wagon Number.");
+      return;
+    }
+
+    const records = readStorage(STORAGE_KEY, []);
+
+    const wagonNumber = form.wagonNumber.trim();
+
+    const existing = records.find(
+      (item) =>
+        item.wagonNumber?.toLowerCase() ===
+        wagonNumber.toLowerCase()
     );
 
-    const updated = [
-      ...saved.filter(
-        (item) => item.wagonNumber !== form.wagonNumber
-      ),
-      form,
-    ];
+    const record = {
+      ...form,
+      id: form.id || existing?.id || generateId(records),
+      wagonNumber,
+    };
 
-    localStorage.setItem(
-      "elograil_wagon_master",
-      JSON.stringify(updated)
+    let updatedRecords;
+
+    if (existing) {
+      updatedRecords = records.map((item) =>
+        item.id === existing.id
+          ? record
+          : item
+      );
+    } else {
+      updatedRecords = [...records, record];
+    }
+
+    writeStorage(STORAGE_KEY, updatedRecords);
+
+    setForm(record);
+    setMessageType("success");
+
+    setMessage(
+      existing
+        ? "Wagon details updated successfully!"
+        : "Wagon details saved successfully!"
     );
-
-    setMessage("Wagon details saved successfully!");
   };
 
+  // SEARCH
+  const handleSearch = () => {
+    if (!searchValue.trim()) {
+      setMessageType("error");
+      setMessage("Please enter Wagon Number to search.");
+      return;
+    }
+
+    const records = readStorage(STORAGE_KEY, []);
+
+    const found = records.find(
+      (item) =>
+        item.wagonNumber?.toLowerCase() ===
+        searchValue.trim().toLowerCase()
+    );
+
+    if (found) {
+      setForm({
+        ...initialForm,
+        ...found,
+      });
+
+      setMessageType("success");
+      setMessage("Wagon record found successfully!");
+    } else {
+      setMessageType("error");
+      setMessage("Wagon record not found.");
+    }
+  };
+
+  // RESET
   const handleReset = () => {
-    setForm(initialForm);
+    setForm({ ...initialForm });
+    setSearchValue("");
     setMessage("");
   };
 
   return (
-    <form onSubmit={handleSave} className="space-y-3">
+    <form onSubmit={handleSave} className="w-full space-y-3 pb-5">
+
+      {/* SEARCH SECTION */}
+      <section className="overflow-hidden rounded-md border border-slate-200 bg-white">
+
+        <div className="border-b border-slate-200 bg-slate-50 px-3 py-2">
+          <h3 className="text-xs font-semibold text-slate-800">
+            Search Wagon
+          </h3>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-2 p-3">
+
+          <div className="w-full max-w-sm">
+            <label className={labelClass}>
+              Wagon Number
+            </label>
+
+            <input
+              type="text"
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSearch();
+                }
+              }}
+              placeholder="Enter Wagon Number"
+              className={inputClass}
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSearch}
+            className={`${buttonClass} bg-slate-800 text-white hover:bg-slate-700`}
+          >
+            <Search size={13} />
+            Search
+          </button>
+
+        </div>
+      </section>
 
       {/* WAGON MASTER FORM */}
       <section className="overflow-hidden rounded-md border border-slate-200 bg-white">
 
-        <div className="border-b border-slate-200 bg-slate-50 px-3 py-1.5">
+        <div className="border-b border-slate-200 bg-slate-50 px-3 py-2">
           <h3 className="text-xs font-semibold text-slate-800">
-            Wagon Master
+            Wagon Details
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 gap-x-3 gap-y-3 p-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-3 gap-y-3 p-3 sm:grid-cols-2 lg:grid-cols-3">
 
           {/* WAGON NUMBER */}
           <div>
@@ -282,12 +402,12 @@ export default function WagonMaster() {
         </div>
       </section>
 
-      {/* BUTTONS */}
-      <div className="flex items-center gap-2 border-t border-slate-200 pt-2">
+      {/* ACTION BUTTONS */}
+      <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3">
 
         <button
           type="submit"
-          className="inline-flex h-8 items-center gap-1.5 rounded bg-blue-600 px-4 text-xs font-medium text-white hover:bg-blue-700"
+          className={`${buttonClass} bg-blue-600 text-white hover:bg-blue-700`}
         >
           <Save size={13} />
           Save
@@ -296,7 +416,7 @@ export default function WagonMaster() {
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex h-8 items-center gap-1.5 rounded border border-slate-300 bg-white px-4 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          className={`${buttonClass} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50`}
         >
           <RotateCcw size={13} />
           Reset
@@ -304,9 +424,15 @@ export default function WagonMaster() {
 
       </div>
 
-      {/* MESSAGE */}
+      {/* STATUS MESSAGE */}
       {message && (
-        <p className="rounded border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-700">
+        <p
+          className={`rounded border px-3 py-2 text-xs ${
+            messageType === "error"
+              ? "border-red-200 bg-red-50 text-red-700"
+              : "border-blue-100 bg-blue-50 text-blue-700"
+          }`}
+        >
           {message}
         </p>
       )}

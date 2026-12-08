@@ -8,7 +8,16 @@ import {
   ArrowLeftRight,
 } from "lucide-react";
 
+import {
+  readStorage,
+  writeStorage,
+  generateId,
+} from "./masterUtils";
+
+const STORAGE_KEY = "elograil_container_master";
+
 const initialForm = {
+  id: "",
   category: "Domestic",
   customer: "",
   terminal: "",
@@ -29,15 +38,20 @@ const initialForm = {
 };
 
 export default function ContainerMaster() {
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState({ ...initialForm });
   const [searchValue, setSearchValue] = useState("");
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
 
   const inputClass =
-    "w-full h-8 rounded border border-slate-300 bg-white px-2.5 text-xs text-slate-700 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100";
+    "w-full h-8 rounded border border-slate-300 bg-white px-2.5 text-xs text-slate-700 outline-none transition focus:border-blue-500 focus:ring-1 focus:ring-blue-100";
 
+  // UPDATED LABEL FONT SIZE
   const labelClass =
-    "mb-1 block text-[11px] font-semibold text-slate-700";
+    "mb-1 block text-[13px] font-semibold text-slate-700";
+
+  const buttonClass =
+    "inline-flex h-8 items-center gap-1.5 rounded px-4 text-xs font-medium transition";
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
@@ -46,43 +60,75 @@ export default function ContainerMaster() {
       ...prev,
       [name]: files ? files[0] : value,
     }));
+
+    setMessage("");
   };
 
   const handleReset = () => {
-    setForm(initialForm);
+    setForm({ ...initialForm });
     setSearchValue("");
     setMessage("");
+
+    const fileInput = document.getElementById("container-file");
+    if (fileInput) fileInput.value = "";
   };
 
   const handleSave = (e) => {
     e.preventDefault();
 
-    const savedContainers = JSON.parse(
-      localStorage.getItem("elograil_container_master") || "[]"
+    if (!form.containerNumber.trim()) {
+      setMessageType("error");
+      setMessage("Please enter Container Number.");
+      return;
+    }
+
+    const savedContainers = readStorage(STORAGE_KEY, []);
+    const containerNumber = form.containerNumber.trim();
+
+    const existing = savedContainers.find(
+      (item) =>
+        item.containerNumber?.toLowerCase() ===
+        containerNumber.toLowerCase()
     );
 
-    const updatedContainers = [
-      ...savedContainers.filter(
-        (item) => item.containerNumber !== form.containerNumber
-      ),
-      {
-        ...form,
-        file: form.file?.name || "",
-      },
-    ];
+    const record = {
+      ...form,
+      id: form.id || existing?.id || generateId(savedContainers),
+      containerNumber,
+      file:
+        form.file instanceof File
+          ? form.file.name
+          : form.file || "",
+    };
 
-    localStorage.setItem(
-      "elograil_container_master",
-      JSON.stringify(updatedContainers)
+    const updatedContainers = existing
+      ? savedContainers.map((item) =>
+          item.containerNumber?.toLowerCase() ===
+          containerNumber.toLowerCase()
+            ? { ...record, id: existing.id }
+            : item
+        )
+      : [...savedContainers, record];
+
+    writeStorage(STORAGE_KEY, updatedContainers);
+
+    setForm(record);
+    setMessageType("success");
+    setMessage(
+      existing
+        ? "Container details updated successfully!"
+        : "Container details saved successfully!"
     );
-
-    setMessage("Container details saved successfully!");
   };
 
   const handleSearch = () => {
-    const savedContainers = JSON.parse(
-      localStorage.getItem("elograil_container_master") || "[]"
-    );
+    if (!searchValue.trim()) {
+      setMessageType("error");
+      setMessage("Please enter Container Number to search.");
+      return;
+    }
+
+    const savedContainers = readStorage(STORAGE_KEY, []);
 
     const found = savedContainers.find(
       (item) =>
@@ -91,11 +137,36 @@ export default function ContainerMaster() {
     );
 
     if (found) {
-      setForm({ ...initialForm, ...found, file: null });
-      setMessage("Container record found.");
+      setForm({
+        ...initialForm,
+        ...found,
+        file: null,
+      });
+
+      setMessageType("success");
+      setMessage("Container record found successfully.");
     } else {
+      setMessageType("error");
       setMessage("Container not found.");
     }
+  };
+
+  const handleDownloadFormat = () => {
+    const csv =
+      "Container Number,Size,Container Type,Tare Weight,Carrying Capacity\n";
+
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8;",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "Container_Upload_Format.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
   };
 
   const Field = ({
@@ -119,6 +190,8 @@ export default function ContainerMaster() {
           value={form[name] || ""}
           onChange={handleChange}
           required={required}
+          min={type === "number" ? "0" : undefined}
+          step={type === "number" ? "any" : undefined}
         />
       )}
     </div>
@@ -157,6 +230,7 @@ export default function ContainerMaster() {
           {title}
         </h3>
       </div>
+
       <div className="grid grid-cols-1 gap-x-3 gap-y-2.5 p-3 md:grid-cols-2 lg:grid-cols-3">
         {children}
       </div>
@@ -164,7 +238,7 @@ export default function ContainerMaster() {
   );
 
   return (
-    <form onSubmit={handleSave} className="space-y-3">
+    <form onSubmit={handleSave} className="w-full space-y-3 pb-5">
 
       {/* SEARCH CONTAINER */}
       <section className="rounded-md border border-slate-200 bg-white p-3">
@@ -177,19 +251,28 @@ export default function ContainerMaster() {
 
         <div className="flex flex-wrap items-end gap-2">
           <div className="w-full max-w-sm">
-            <label className={labelClass}>Container Number</label>
+            <label className={labelClass}>
+              Container Number
+            </label>
+
             <input
               className={inputClass}
               placeholder="Enter Container Number"
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSearch();
+                }
+              }}
             />
           </div>
 
           <button
             type="button"
             onClick={handleSearch}
-            className="inline-flex h-8 items-center gap-1.5 rounded bg-slate-800 px-3 text-xs font-medium text-white hover:bg-slate-700"
+            className={`${buttonClass} bg-slate-800 text-white hover:bg-slate-700`}
           >
             <Search size={13} />
             Search
@@ -198,7 +281,7 @@ export default function ContainerMaster() {
       </section>
 
       {/* CATEGORY */}
-      <div className="flex items-center gap-6 rounded-md border border-slate-200 bg-slate-50 px-3 py-2">
+      <div className="flex flex-wrap items-center gap-6 rounded-md border border-slate-200 bg-slate-50 px-3 py-2">
         {["Domestic", "Cabotage"].map((item) => (
           <label
             key={item}
@@ -328,31 +411,33 @@ export default function ContainerMaster() {
           Container Document Upload
         </h3>
 
-        <label className={labelClass}>File Location</label>
+        <label className={labelClass}>
+          File Location
+        </label>
 
         <input
+          id="container-file"
           type="file"
           name="file"
           onChange={handleChange}
           className="w-full text-xs text-slate-600 file:mr-3 file:rounded file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-700"
         />
 
+        {form.file && typeof form.file === "string" && (
+          <p className="mt-1 text-[10px] text-slate-500">
+            Saved File: {form.file}
+          </p>
+        )}
+
+        {form.file instanceof File && (
+          <p className="mt-1 text-[10px] text-slate-500">
+            Selected File: {form.file.name}
+          </p>
+        )}
+
         <button
           type="button"
-          onClick={() => {
-            const csv =
-              "Container Number,Size,Container Type,Tare Weight,Carrying Capacity\n";
-
-            const blob = new Blob([csv], { type: "text/csv" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-
-            a.href = url;
-            a.download = "Container_Upload_Format.csv";
-            a.click();
-
-            URL.revokeObjectURL(url);
-          }}
+          onClick={handleDownloadFormat}
           className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-800"
         >
           <Download size={13} />
@@ -362,10 +447,9 @@ export default function ContainerMaster() {
 
       {/* ACTION BUTTONS */}
       <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-2">
-
         <button
           type="submit"
-          className="inline-flex h-8 items-center gap-1.5 rounded bg-blue-600 px-4 text-xs font-medium text-white hover:bg-blue-700"
+          className={`${buttonClass} bg-blue-600 text-white hover:bg-blue-700`}
         >
           <Save size={13} />
           Save
@@ -374,7 +458,7 @@ export default function ContainerMaster() {
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex h-8 items-center gap-1.5 rounded border border-slate-300 bg-white px-4 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          className={`${buttonClass} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50`}
         >
           <RotateCcw size={13} />
           Reset
@@ -382,24 +466,31 @@ export default function ContainerMaster() {
 
         <button
           type="button"
-          onClick={() =>
-            setMessage("Handover functionality will be connected next.")
-          }
-          className="inline-flex h-8 items-center gap-1.5 rounded border border-slate-300 bg-white px-4 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          onClick={() => {
+            setMessageType("info");
+            setMessage("Handover functionality will be connected next.");
+          }}
+          className={`${buttonClass} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50`}
         >
           <ArrowLeftRight size={13} />
           Handover
         </button>
-
       </div>
 
       {/* MESSAGE */}
       {message && (
-        <p className="rounded border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-700">
+        <p
+          className={`rounded border px-3 py-2 text-xs ${
+            messageType === "error"
+              ? "border-red-200 bg-red-50 text-red-700"
+              : messageType === "info"
+              ? "border-slate-200 bg-slate-50 text-slate-600"
+              : "border-blue-100 bg-blue-50 text-blue-700"
+          }`}
+        >
           {message}
         </p>
       )}
-
     </form>
   );
 }

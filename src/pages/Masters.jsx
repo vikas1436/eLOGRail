@@ -1,14 +1,25 @@
 
 import { useParams } from "react-router-dom";
+import { Database } from "lucide-react";
 import { masterItems, createSlug } from "../components/Sidebar";
 
-// Automatically load all Master JSX pages
-const masterPages = import.meta.glob("./masters/*.jsx", {
-  eager: true,
-});
+import ContainerMaster from "./masters/ContainerMaster";
+import WagonMaster from "./masters/WagonMaster";
+import RakeMaster from "./masters/RakeMaster";
+import BaseDepotMaster from "./masters/BaseDepotMaster";
+import TerminalMaster from "./masters/TerminalMaster";
+import CustomerMaster from "./masters/CustomerMaster";
 
-const normalizeName = (name) =>
-  name.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/master$/, "");
+
+
+const MASTER_MODULES = {
+  "Container Master": ContainerMaster,
+  "Wagon Master": WagonMaster,
+  "Rake Master": RakeMaster,
+  "Base Depot Master": BaseDepotMaster,
+  "Terminal Master": TerminalMaster,
+  "Customer Master": CustomerMaster,
+};
 
 export default function Masters() {
   const { slug } = useParams();
@@ -17,46 +28,47 @@ export default function Masters() {
     (item) => createSlug(item.name) === slug
   );
 
-  if (!selectedItem) {
-    return null;
-  }
+  if (!selectedItem) return null;
 
-  // Find matching JSX file
-  const matchedPage = Object.entries(masterPages).find(([path]) => {
-    const fileName = path.split("/").pop().replace(".jsx", "");
-
-    return normalizeName(fileName) === normalizeName(selectedItem.name);
-  });
-
-  const PageComponent = matchedPage?.[1]?.default;
+  const ModuleComponent = MASTER_MODULES[selectedItem.name];
 
   return (
     <div className="w-full min-h-full bg-slate-50 p-4 md:p-5">
 
-      {/* PAGE HEADER */}
-      <div className="mb-4 rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm">
+      {/* MASTER PAGE HEADER */}
+      <div className="mb-5 flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+
         <div className="flex items-center gap-3">
-          <div className="h-9 w-1 rounded-full bg-blue-600" />
+
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+            <Database size={29} strokeWidth={1.8} />
+          </div>
 
           <div>
-            <h2 className="text-lg font-semibold text-slate-800">
+            <h1 className="text-2xl font-bold text-slate-800">
               {selectedItem.name}
-            </h2>
+            </h1>
 
-            <p className="mt-1 text-xs text-slate-500">
-              Manage and maintain {selectedItem.name} information
+            <p className="mt-1 text-sm text-slate-500">
+              Manage and maintain {selectedItem.name} information.
             </p>
           </div>
+
         </div>
+
+        <div className="shrink-0 pt-3 text-xs font-medium text-slate-500">
+          <span className="font-bold text-red-500">*</span> mandatory field
+        </div>
+
       </div>
 
       {/* MASTER FORM */}
-      <div className="min-h-[calc(100vh-180px)] rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="w-full">
 
-        {PageComponent ? (
-          <PageComponent />
+        {ModuleComponent ? (
+          <ModuleComponent name={selectedItem.name} />
         ) : (
-          <div className="flex min-h-40 items-center justify-center">
+          <div className="flex min-h-40 items-center justify-center rounded-lg border border-slate-200 bg-white">
             <p className="text-sm text-slate-400">
               {selectedItem.name} form is not created yet.
             </p>
@@ -64,6 +76,7 @@ export default function Masters() {
         )}
 
       </div>
+
     </div>
   );
 }
